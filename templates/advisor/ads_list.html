@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Advisees') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('My Advisees') }}</h1>
+    <p>{{ _('View all students assigned to you for advising.') }}</p>
+    <input type="text" id="userSearch" placeholder="{{ _('Search by name, email, or program...') }}" oninput="filterAdvisees()">
+
+    <table>
+        <thead>
+            <tr>
+                <th>{{ _('Name') }}</th>
+                <th>{{ _('Email') }}</th>
+                <th>{{ _('Program') }}</th>
+                <th>{{ _('Department') }}</th>
+                <th>{{ _('Status') }}</th>
+                <th>{{ _('Matriculated') }}</th>
+                <th>{{ _('Form 1') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for advisee in advisees %}
+            <tr>
+                <td><a href="{{ url_for('student.ads.transcript', student_id=advisee['student_id']) }}">{{ advisee['first_name'] }} {{ advisee['last_name'] }}</a></td>
+                <td>{{ advisee['email'] }}</td>
+                <td>{{ advisee['program_code'] }}</td>
+                <td>{{ advisee['department_code'] }}</td>
+                <td>{{ advisee['current_status'] }}</td>
+                <td>{{ advisee['matriculated_at'].strftime('%Y-%m-%d') if advisee['matriculated_at'] else '—' }}</td>
+                <td>
+                    {% if advisee['form1_status'] == 'APPROVED' %}
+                        <button onclick="window.location.href='/advisor/ads/form1_review/{{ advisee['student_id'] }}'" style="width: auto; padding: 6px 12px; font-size: 14px;">{{ _('Review') }}</button>
+                    {% elif advisee['form1_status'] == 'PENDING' %}
+                        Pending
+                    {% elif advisee['form1_status'] == 'REJECTED' %}
+                        Rejected
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" style="text-align: center;">{{ _('No advisees found.') }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<script>
+function filterAdvisees() {
+    const query = document.getElementById('userSearch').value.toLowerCase();
+    const rows = document.querySelectorAll('tbody tr');
+    rows.forEach(row => {
+        row.style.display = row.innerText.toLowerCase().includes(query) ? '' : 'none';
+    });
+}
+</script>
+
+{% endblock %}

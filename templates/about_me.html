@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ _('About Me') }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 0 auto; display: flex; gap: 20px; align-items: flex-start;">
+
+    <div class="card" style="flex: 1;">
+        <h1>{{ _('About Me') }}</h1>
+        <p><strong>{{ _('First Name:') }}</strong> {{ data.fname }}</p>
+        <p><strong>{{ _('Middle Name:') }}</strong> {{ data.mname if data.mname else _('N/A') }}</p>
+        <p><strong>{{ _('Last Name:') }}</strong> {{ data.lname }}</p>
+        <p><strong>{{ _('Role:') }}</strong>
+            {% if data.role == 'ADMIN' %}{{ _('Admin') }}
+            {% elif data.role in ['GS', 'REGISTRAR'] %}{{ _('Graduate Secretary') }}
+            {% elif data.role in ['CAC'] %}{{ _('Chair of Admissions Committee') }}
+            {% elif data.role == 'INSTRUCTOR' %}{{ _('Faculty Instructor') }}
+            {% elif data.role == 'STUDENT' %}{{ _('Student') }}
+            {% elif data.role == 'APPLICANT' %}{{ _('Applicant') }}
+            {% else %}{{ _('Unknown') }}{% endif %}
+        </p>
+        <p><strong>{{ _('Account Created:') }}</strong> {{ data.created_at }}</p>
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn">{{ _('Logout') }}</a>
+    </div>
+
+    {% if session.get('role') in ['GS', 'REGISTRAR', 'INSTRUCTOR', 'STUDENT', 'ADMIN', 'CAC', 'APPLICANT', 'REVIEWER', 'ALUMNI'] %}
+    <div class="card" style="flex: 2;">
+        <h2>{{ _('Edit Personal Information') }}</h2>
+        <p>{{ _('You may update your email and address below.') }}</p>
+
+        <form method="POST" action="{{ url_for('about_me') }}">
+            <label>{{ _('First Name') }}</label>
+            <input type="text" name="first_name" value="{{ data.fname if data and data.fname else '' }}" required>
+
+            <label>{{ _('Last Name') }}</label>
+            <input type="text" name="last_name" value="{{ data.lname if data and data.lname else '' }}" required>
+            
+            <label>{{ _('Email') }}</label>
+            <input type="email" name="email" value="{{ data.email }}" required>
+
+            <label>{{ _('Address Line 1') }}</label>
+            <input type="text" name="line_one" value="{{ address.line_one if address else '' }}" required>
+
+            <label>{{ _('Address Line 2 (optional)') }}</label>
+            <input type="text" name="line_two" value="{{ address.line_two if address and address.line_two else '' }}">
+
+            <label>{{ _('City') }}</label>
+            <input type="text" name="city" value="{{ address.city if address else '' }}" required>
+
+            <label>{{ _('State') }}</label>
+            <input type="text" name="state" value="{{ address.state if address else '' }}" required>
+
+            <label>{{ _('ZIP Code') }}</label>
+            <input type="text" name="zip" value="{{ address.zip if address else '' }}" required>
+
+            <label>{{ _('Country Code') }}</label>
+            <input type="text" name="country_code" value="{{ address.country_code if address else 'US' }}" required>
+
+            <button type="submit">{{ _('Save Changes') }}</button>
+        </form>
+
+        <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid #e2e8f0;">
+        <h2>{{ _('Connected Accounts') }}</h2>
+        <p>{{ _('Link Google or GitHub so you can sign in with OAuth next time.') }}</p>
+        {% for provider in oauth_providers %}
+            {% set linked = linked_by_provider.get(provider.key) %}
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:0.75rem 0; border-bottom:1px solid #eef2f7; gap: 1rem;">
+                <div>
+                    <strong>{{ provider.label }}</strong>
+                    {% if linked %}
+                        <p style="margin:0.25rem 0 0;">
+                            {{ _('Linked as') }} {{ linked.provider_email or _('account id only') }}
+                        </p>
+                    {% else %}
+                        <p style="margin:0.25rem 0 0;">{{ _('Not linked') }}</p>
+                    {% endif %}
+                </div>
+                <div style="width: 220px;">
+                    {% if not provider.configured %}
+                        <button type="button" disabled>{{ _('Not configured') }}</button>
+                    {% elif linked %}
+                        <form method="POST" action="{{ url_for('oauth_unlink', provider=provider.key) }}">
+                            <button type="submit" class="btn-danger">{{ _('Unlink') }}</button>
+                        </form>
+                    {% else %}
+                        <a href="{{ provider.auth_url }}" class="oauth-link-btn">{{ _('Link account') }}</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+<style>
+    .oauth-link-btn {
+        display: block;
+        text-align: center;
+        background: #2563eb;
+        color: #fff;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 12px;
+    }
+</style>
+{% endblock %}

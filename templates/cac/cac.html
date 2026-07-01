@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('CAC Home') }}{% endblock %}
+
+{% block content %}
+{% set roles = session.get('roles') or [session.get('role')] %}
+<div class="card">
+    <h1>{{ _('Chair of Admissions Committee') }}</h1>
+    <p></p>
+</div>
+
+<div class="dashboard-grid">
+    <div class="dashboard-box">
+        <h3>{{ _('Admissions Review Dashboard') }}</h3>
+        <p>{{ _('Assign reviewers and track application progress.') }}</p>
+        <a href="{{ url_for('cac.apps.admissions_review_dashboard') }}">{{ _('Open Dashboard') }}</a>
+    </div>
+
+    <div class="dashboard-box">
+        <h3>{{ _('Recommendation Letters') }}</h3>
+        <p>{{ _('View recommendation letters related to applications.') }}</p>
+        <a href="{{ url_for('reviewer.apps.recommendation_list') }}">{{ _('Open Recommendations') }}</a>
+    </div>
+
+    {% if 'CAC' in roles %}
+    <div class="dashboard-box">
+        <h3>{{ _('Assigned Reviews') }}</h3>
+        <p>{{ _('Open applications assigned to you as a reviewer.') }}</p>
+        <a href="{{ url_for('reviewer.apps.assigned_reviews') }}">{{ _('Open Reviews') }}</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

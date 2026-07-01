@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('PhD Readmission') }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ _('PhD Readmission') }}</h2>
+  <p>{{ _('Readmission request submitted for student ID %(student_id)s.', student_id=student_id) }}</p>
+</div>
+{% endblock %}

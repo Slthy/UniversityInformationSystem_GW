@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Recommendation') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Write Recommendation') }}</h1>
+    <p>{{ _('Please submit your recommendation letter for the applicant below.') }}</p>
+</div>
+
+<div class="card">
+    <h2>{{ _('Applicant Information') }}</h2>
+
+    <p>
+        <strong>{{ _('Applicant:') }}</strong>
+        {{ reference['applicant_first_name'] }} {{ reference['applicant_last_name'] }}
+    </p>
+
+    <p>
+        <strong>{{ _('Program:') }}</strong>
+        {{ reference['program_code'] }}
+        {% if reference['program_name'] %}
+            - {{ reference['program_name'] }}
+        {% endif %}
+    </p>
+
+    <p>
+        <strong>{{ _('Application Term:') }}</strong>
+        {{ reference['semester'] }} {{ reference['app_year'] }}
+    </p>
+</div>
+
+<div class="card">
+    <h2>{{ _('Recommender Information') }}</h2>
+
+    <p><strong>{{ _('Name:') }}</strong> {{ reference['ref_first_name'] }} {{ reference['ref_last_name'] }}</p>
+    <p><strong>{{ _('Email:') }}</strong> {{ reference['ref_email'] }}</p>
+    <p><strong>{{ _('Affiliation:') }}</strong> {{ reference['ref_affiliation'] }}</p>
+    <p><strong>{{ _('Title:') }}</strong> {{ reference['ref_title'] }}</p>
+</div>
+
+<div class="card">
+    <form method="POST">
+        <p>
+            <label for="recommendation"><strong>{{ _('Recommendation Letter:') }}</strong></label>
+        </p>
+
+        <textarea
+            id="recommendation"
+            name="recommendation"
+            rows="12"
+            cols="80"
+            required
+        >{{ reference['letter_text'] or '' }}</textarea>
+
+        <p>
+            <button type="submit">{{ _('Submit Recommendation') }}</button>
+        </p>
+    </form>
+</div>
+{% endblock %}

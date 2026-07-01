@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Student Records') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Student Records') }}</h1>
+    <p>{{ _('View all registered graduate students.') }}</p>
+    <input
+        type="text"
+        id="userSearch"
+        class="records-search"
+        placeholder="{{ _('Search by name, email, or role...') }}"
+        oninput="filterUsers()"
+    >
+</div>
+
+<div class="card">
+    <h2>{{ _('Reports') }}</h2>
+    <div class="dashboard-grid">
+        <div class="dashboard-box">
+            <h3>{{ _('Graduating Students') }}</h3>
+            <p>{{ _('Students cleared for graduation by the Graduate Secretary.') }}</p>
+            <a href="{{ url_for('grad_secretery.ads.gs_graduating_report') }}">{{ _('View Report') }}</a>
+        </div>
+        <div class="dashboard-box">
+            <h3>{{ _('Alumni') }}</h3>
+            <p>{{ _('Browse program alumni by graduation term, year, or program.') }}</p>
+            <a href="{{ url_for('grad_secretery.ads.gs_alumni_report') }}">{{ _('View Report') }}</a>
+        </div>
+        <div class="dashboard-box">
+            <h3>{{ _('Current Students') }}</h3>
+            <p>{{ _('Active students by degree program or admit year.') }}</p>
+            <a href="{{ url_for('grad_secretery.regs.gs_current_students_report') }}">{{ _('View Report') }}</a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table class="records-table">
+            <thead>
+                <tr>
+                    <th>{{ _('User ID') }}</th>
+                    <th>{{ _('Name') }}</th>
+                    <th>{{ _('Email') }}</th>
+                    <th>{{ _('Program') }}</th>
+                    <th>{{ _('Status') }}</th>
+                    <th>{{ _('Matriculated') }}</th>
+                    <th>{{ _('Advisor') }}</th>
+                    <th class="center">{{ _('View') }}</th>
+                    <th class="center">{{ _('Approve Graduation') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td class="nowrap">{{ s['user_id'] }}</td>
+                    <td>{{ s['name'] }}</td>
+                    <td>{{ s['email'] }}</td>
+                    <td>{{ s['program_code'] }}</td>
+                    <td>{{ s['current_status'] }}</td>
+                    <td class="nowrap">{{ s['matriculated_at'].strftime('%Y-%m-%d') if s['matriculated_at'] else '—' }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('grad_secretery.ads.assign_advisor', student_id=s['student_id']) }}" class="assign-form">
+                            <select name="advisor_id" class="assign-select">
+                                <option value="none">-</option>
+                                {% for a in advisors %}
+                                <option value="{{ a['faculty_id'] }}" {% if s['advisor_id'] == a['faculty_id'] %}selected{% endif %}>{{ a['name'] }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn-compact">{{ _('Assign') }}</button>
+                        </form>
+                    </td>
+                    <td class="center">
+                        <a href="{{ url_for('grad_secretery.ads.student_transcript', student_id=s['student_id']) }}" class="inline-link-btn">
+                            {{ _('Transcript') }}
+                        </a>
+                    </td>
+                    <td class="center">
+                        {% if s['audit_result'] == 'APPROVED' %}
+                            <a href="{{ url_for('grad_secretery.ads.graduation_review', student_id=s['student_id']) }}" class="inline-link-btn">
+                                {{ _('Review') }}
+                            </a>
+                        {% elif s['audit_result'] == 'PENDING' %}
+                            {{ _('Pending') }}
+                        {% elif s['audit_result'] == 'REJECTED' %}
+                            {{ _('Rejected') }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9" class="center">{{ _('No students found.') }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+.records-search {
+    margin-bottom: 16px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.records-table th,
+.records-table td {
+    vertical-align: middle;
+}
+
+.center {
+    text-align: center;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+.assign-form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.assign-select {
+    min-width: 140px;
+    padding: 8px;
+    width: auto;
+    flex: 1;
+}
+
+.btn-compact {
+    width: auto;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.inline-link-btn {
+    display: inline-block;
+    padding: 8px 12px;
+    background: #2563eb;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.inline-link-btn:hover {
+    background: #1d4ed8;
+}
+</style>
+
+<script>
+function filterUsers() {
+    const query = document.getElementById('userSearch').value.toLowerCase();
+    const rows = document.querySelectorAll('tbody tr');
+    rows.forEach(row => {
+        row.style.display = row.innerText.toLowerCase().includes(query) ? '' : 'none';
+    });
+}
+</script>
+
+{% endblock %}

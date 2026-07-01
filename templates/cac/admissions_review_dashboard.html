@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Admissions Review Dashboard') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Admissions Review Dashboard') }}</h1>
+    <p>{{ _('This shared page gives CAC, Registrar and GS an overview of applications moving through admissions review. Only CAC can assign reviewers from here.') }}</p>
+</div>
+
+<div class="card">
+    <h2>{{ _('Applications Overview') }}</h2>
+
+    {% if applications %}
+        <table border="1" cellpadding="8">
+            <tr>
+                <th>{{ _('Application ID') }}</th>
+                <th>{{ _('Applicant Name') }}</th>
+                <th>{{ _('Email') }}</th>
+                <th>{{ _('Program') }}</th>
+                <th>{{ _('Semester') }}</th>
+                <th>{{ _('Year') }}</th>
+                <th>{{ _('Status') }}</th>
+                <th>{{ _('Reviews') }}</th>
+                <th>{{ _('Decision') }}</th>
+                {% if role in ['CAC', 'ADMIN'] %}
+                    <th>{{ _('Assign Reviewers') }}</th>
+                {% endif %}
+            </tr>
+
+            {% for app in applications %}
+                <tr>
+                    <td>{{ app['app_id'] }}</td>
+                    <td>{{ app['first_name'] }} {{ app['last_name'] }}</td>
+                    <td>{{ app['email'] }}</td>
+
+                    <td>
+                        {{ app['program_code'] }}
+                        {% if app['program_name'] %}
+                            - {{ app['program_name'] }}
+                        {% endif %}
+                    </td>
+
+                    <td>{{ app['semester'] }}</td>
+                    <td>{{ app['app_year'] }}</td>
+                    <td>{{ app['workflow_status_code']|replace('_', ' ')|title }}</td>
+
+                    <td>
+                        {{ app['completed_review_count'] or 0 }}
+                        /
+                        {{ app['assigned_review_count'] or 0 }}
+                    </td>
+
+                    <td>
+                        {% if app['decision_code'] %}
+                            {{ app['decision_code'] }}
+                        {% elif app['workflow_status_code'] == 'UNDER_REVIEW'
+                              and (app['assigned_review_count'] or 0) > 0
+                              and (app['completed_review_count'] or 0) == (app['assigned_review_count'] or 0) %}
+                            <a href="{{ url_for('cac.apps.final_decision', app_id=app['app_id']) }}">
+                                {{ _('Enter Final Decision') }}
+                            </a>
+                        {% else %}
+                            {{ _('Pending') }}
+                        {% endif %}
+                    </td>
+
+                    {% if role in ['CAC', 'ADMIN'] %}
+                        <td>
+                            {% if app['workflow_status_code'] == 'READY_FOR_REVIEW' %}
+                                <form method="POST" action="{{ url_for('cac.apps.assign_reviewers') }}">
+                                    <input
+                                        type="hidden"
+                                        name="application_id"
+                                        value="{{ app['app_id'] }}"
+                                    >
+
+                                    {% if reviewers %}
+                                        <select name="reviewer_id" multiple required size="5">
+                                            {% for reviewer in reviewers %}
+                                                <option value="{{ reviewer['faculty_id'] }}">
+                                                    {{ reviewer['first_name'] }}
+                                                    {{ reviewer['last_name'] }}
+                                                    -
+                                                    {{ reviewer['department_code'] }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+
+                                        <button type="submit">{{ _('Assign Reviewers') }}</button>
+                                    {% else %}
+                                        <p>{{ _('No active reviewers found.') }}</p>
+                                    {% endif %}
+                                </form>
+                            {% elif app['workflow_status_code'] == 'UNDER_REVIEW' %}
+                                {{ _('Review in progress') }}
+                            {% else %}
+                                {{ _('Not assignable') }}
+                            {% endif %}
+                        </td>
+                    {% endif %}
+                </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>{{ _('No applications found.') }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    {% if role in ['CAC', 'ADMIN'] %}
+        <p>
+            <a href="{{ url_for('cac.apps.admissions_review_dashboard') }}">
+                {{ _('Refresh Admissions Review Dashboard') }}
+            </a>
+        </p>
+    {% endif %}
+    {% if role in ['GS', 'REGISTRAR', 'ADMIN'] %}
+        <p>
+            <a href="{{ url_for('grad_secretery.apps.gs_admissions') }}">
+                {{ _('Back to Admissions Workflow') }}
+            </a>
+        </p>
+    {% endif %}
+</div>
+{% endblock %}

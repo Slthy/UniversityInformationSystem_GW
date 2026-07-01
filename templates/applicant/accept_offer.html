@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Accept Offer') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Accept Admission Offer') }}</h1>
+
+    <h2>{{ _('Applicant Information') }}</h2>
+    <p><strong>{{ _('Name:') }}</strong> {{ person['first_name'] }} {{ person['last_name'] }}</p>
+    <p><strong>{{ _('Email:') }}</strong> {{ person['email'] or _('Not provided') }}</p>
+
+    <h2>{{ _('Application Information') }}</h2>
+    <p><strong>{{ _('Application ID:') }}</strong> {{ application['app_id'] }}</p>
+    <p>
+        <strong>{{ _('Program:') }}</strong>
+        {{ application['program_code'] }}
+        {% if application['program_name'] %}
+            - {{ application['program_name'] }}
+        {% endif %}
+    </p>
+    <p><strong>{{ _('Term:') }}</strong> {{ application['semester'] }} {{ application['app_year'] }}</p>
+    <p><strong>{{ _('Decision:') }}</strong> {{ application['decision_code'] }}</p>
+    <p><strong>{{ _('Status:') }}</strong> {{ application['workflow_status_code']|replace('_', ' ')|title }}</p>
+</div>
+
+<div class="card">
+    <h2>{{ _('Offer Status') }}</h2>
+
+    {% if already_accepted or application['accepted_at'] %}
+        <p><strong>{{ _('Offer Accepted:') }}</strong> {{ application['accepted_at'] or _('Yes') }}</p>
+
+        {% if application['deposit_received_at'] %}
+            <p><strong>{{ _('Deposit:') }}</strong> {{ _('Received on') }} {{ application['deposit_received_at'] }}</p>
+        {% else %}
+            <p><strong>{{ _('Deposit:') }}</strong> {{ _('Pending') }}</p>
+        {% endif %}
+
+        {% if application['matriculated_at'] %}
+            <p><strong>{{ _('Matriculation:') }}</strong> {{ _('Completed on') }} {{ application['matriculated_at'] }}</p>
+        {% else %}
+            <p><strong>{{ _('Matriculation:') }}</strong> {{ _('Not completed yet') }}</p>
+        {% endif %}
+    {% else %}
+        <p>
+            {{ _('Congratulations. You have been admitted. If you accept this offer,') }}
+            {{ _('you need to send your deposit before matriculation.') }}
+        </p>
+
+        <form method="POST">
+            <button type="submit">{{ _('Accept Offer') }}</button>
+        </form>
+    {% endif %}
+</div>
+
+<div class="card">
+    <p><a href="{{ url_for('applicant.apps.status') }}">{{ _('Back to Application Status') }}</a></p>
+    <p><a href="{{ url_for('applicant.apps.index') }}">{{ _('Back to Applicant Dashboard') }}</a></p>
+</div>
+{% endblock %}

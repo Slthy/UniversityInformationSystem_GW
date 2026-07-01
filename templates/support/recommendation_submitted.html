@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Recommendation Submitted') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Recommendation Submitted') }}</h1>
+    <p>{{ _('Thank you. Your recommendation letter has been submitted successfully.') }}</p>
+</div>
+
+<div class="card">
+    <h2>{{ _('Submission Details') }}</h2>
+
+    <p>
+        <strong>{{ _('Applicant:') }}</strong>
+        {{ reference['applicant_first_name'] }} {{ reference['applicant_last_name'] }}
+    </p>
+
+    <p>
+        <strong>{{ _('Program:') }}</strong>
+        {{ reference['program_code'] }}
+        {% if reference['program_name'] %}
+            - {{ reference['program_name'] }}
+        {% endif %}
+    </p>
+
+    <p>
+        <strong>{{ _('Application Term:') }}</strong>
+        {{ reference['semester'] }} {{ reference['app_year'] }}
+    </p>
+
+    <p>
+        <strong>{{ _('Submitted At:') }}</strong>
+        {% if reference['submitted_at'] %}
+            {{ reference['submitted_at'] }}
+        {% else %}
+            {{ _('Submitted') }}
+        {% endif %}
+    </p>
+</div>
+
+<div class="card">
+    <p>{{ _('This recommendation link is no longer editable.') }}</p>
+</div>
+{% endblock %}

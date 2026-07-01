@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Dashboard') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Welcome, %(name)s!', name=data['fname'] or data['username']) }}</h1>
+
+    <div class="dashboard-grid">
+        {% set roles = session.get('roles') or [session.get('role')] %}
+        {% if session.get('role') == 'STUDENT' %}
+            <a class="dashboard-box" href="{{ url_for('student.regs.index') }}">
+                <h2>{{ _('My Schedule') }}</h2>
+                <p>{{ _('Browse available courses and manage registration.') }}</p>
+            </a>
+            <a class="dashboard-box" href="{{ url_for('student.ads.transcript') }}">
+                <h2>{{ _('Transcript') }}</h2>
+                <p>{{ _('View completed courses, grades, and credits.') }}</p>
+            </a>
+            <a class="dashboard-box" href="{{ url_for('student.ads.form1') }}">
+                <h2>{{ _('Form1') }}</h2>
+                <p>{{ _('View and Edit Form1') }}</p>
+            </a>
+            <a class="dashboard-box" href="{{ url_for('student.ads.graduation_application') }}">
+                <h2>{{ _('Graduation Application') }}</h2>
+                <p>{{ _('View and Edit Graduation Application') }}</p>
+            </a>
+            <a class="dashboard-box" href="{{ url_for('student_chat') }}">
+                <h2>{{ _('Support Chat') }}</h2>
+                <p>{{ _('Ask GS/Admin questions in the live support chat.') }}</p>
+            </a>
+
+        {% elif session.get('role') == 'ALUMNI' %}
+            <a class="dashboard-box" href="{{ url_for('student.ads.transcript') }}">
+                <h2>{{ _('Transcript') }}</h2>
+                <p>{{ _('View completed courses, grades, and credits.') }}</p>
+            </a>
+
+        {% elif session.get('role') == 'APPLICANT' %}
+            <a class="dashboard-box" href="{{ url_for('applicant.apps.application') }}">
+                <h2>{{ _('Application') }}</h2>
+                <p>{{ _('Fill out a new application or continue working on your admissions information.') }}</p>
+            </a>
+
+            <a class="dashboard-box" href="{{ url_for('applicant.apps.status') }}">
+                <h2>{{ _('Application Status') }}</h2>
+                <p>{{ _('Check transcript progress, recommendation progress, and your current admissions status.') }}</p>
+            </a>
+
+            {% if offer_application %}
+                <a class="dashboard-box" href="{{ url_for('applicant.apps.accept_offer', app_id=offer_application['app_id']) }}">
+                    <h2>{{ _('Admission Offer') }}</h2>
+                    <p>{{ _('Review your offer and accept it when you are ready to move forward.') }}</p>
+                </a>
+            {% endif %}
+
+        {% elif 'GS' in roles or 'REGISTRAR' in roles %}
+            <a class="dashboard-box" href="{{ url_for('grad_secretery.regs.records') }}">
+                <h2>{{ _('Student Records') }}</h2>
+                <p>{{ _('View and manage student information and academic records.') }}</p>
+            </a>
+            <a class="dashboard-box" href="{{ url_for('grad_secretery.apps.gs_admissions') }}">
+                <h2>{{ _('Admissions Workflow') }}</h2>
+                <p>{{ _('Manage applicant materials, review progress, deposits, and matriculation.') }}</p>
+            </a>
+            <a class="dashboard-box" href="{{ url_for('grad_secretery.regs.schedule') }}">
+                <h2>{{ _('Course Schedule') }}</h2>
+                <p>{{ _('View and manage course offerings and schedules.') }}</p>
+            </a>
+            <a class="dashboard-box" href="{{ url_for('support_chat_list') }}">
+                <h2>{{ _('Student Chats') }}</h2>
+                <p>{{ _('Open and answer student support chats.') }}</p>
+            </a>
+
+        {% elif session.get('role') == 'ADMIN' %}
+            <a class="dashboard-box" href="{{ url_for('system_admin.sys_admin_register') }}">
+                <h2>{{ _('Create User') }}</h2>
+                <p>{{ _('Create new graduate secretary, faculty, or student accounts.') }}</p>
+            </a>
+            <a class="dashboard-box" href="{{ url_for('system_admin.view_users') }}">
+                <h2>{{ _('View Users') }}</h2>
+                <p>{{ _('View all registered users and their assigned roles.') }}</p>
+            </a>
+            <a class="dashboard-box" href="{{ url_for('system_admin.course_catalog') }}">
+                <h2>{{ _('Course Catalog') }}</h2>
+                <p>{{ _('Browse all courses available in the system.') }}</p>
+            </a>
+            <a class="dashboard-box" href="{{ url_for('grad_secretery.regs.records') }}">
+                <h2>{{ _('Student Records') }}</h2>
+                <p>{{ _('View all student academic records and transcripts.') }}</p>
+            </a>
+            <a class="dashboard-box" href="{{ url_for('grad_secretery.regs.schedule') }}">
+                <h2>{{ _('Course Schedule') }}</h2>
+                <p>{{ _('View and manage course offerings and schedules.') }}</p>
+            </a>
+            <a class="dashboard-box" href="{{ url_for('system_admin.serve_sphinx_docs') }}">
+                <h2>{{ _('Documentation') }}</h2>
+                <p>{{ _('View the system API documentation.') }}</p>
+            </a>
+            <a class="dashboard-box" href="{{ url_for('support_chat_list') }}">
+                <h2>{{ _('Student Chats') }}</h2>
+                <p>{{ _('View unanswered and answered student chat threads.') }}</p>
+            </a>
+            <a class="dashboard-box" href="{{ url_for('grad_secretery.apps.gs_admissions') }}">
+                <h2>{{ _('Admissions Workflow') }}</h2>
+                <p>{{ _('Manage applicant materials, deposits, and matriculation.') }}</p>
+            </a>
+            <a class="dashboard-box" href="{{ url_for('cac.apps.cac_home') }}">
+                <h2>{{ _('Admissions Committee') }}</h2>
+                <p>{{ _('Open the admissions committee workspace, review dashboard, and recommendation tools.') }}</p>
+            </a>
+
+        {% elif session.get('role') == 'CAC' %}
+            <a class="dashboard-box" href="{{ url_for('cac.apps.cac_home') }}">
+                <h2>{{ _('Admissions Committee') }}</h2>
+                <p>{{ _('Open the CAC admissions workspace and reviewer assignment tools.') }}</p>
+            </a>
+
+        {% elif 'INSTRUCTOR' in roles or 'REVIEWER' in roles or 'ADVISOR' in roles %}
+            {# Instructor base cards — always shown for this group #}
+            <a class="dashboard-box" href="{{ url_for('instructor.regs.courses') }}">
+                <h2>{{ _('My Courses') }}</h2>
+                <p>{{ _('View the courses currently assigned to you.') }}</p>
+            </a>
+            <a class="dashboard-box" href="{{ url_for('instructor.regs.roster') }}">
+                <h2>{{ _('Class Roster') }}</h2>
+                <p>{{ _('View students enrolled in your courses.') }}</p>
+            </a>
+            <a class="dashboard-box" href="{{ url_for('instructor.regs.grades') }}">
+                <h2>{{ _('Enter Grades') }}</h2>
+                <p>{{ _('Submit final grades for your students.') }}</p>
+            </a>
+
+            {# Reviewer add-on #}
+            {% if 'REVIEWER' in roles %}
+            <a class="dashboard-box" href="{{ url_for('reviewer.apps.assigned_reviews') }}">
+                <h2>{{ _('My Reviews') }}</h2>
+                <p>{{ _('View and submit assigned application reviews.') }}</p>
+            </a>
+            <a class="dashboard-box" href="{{ url_for('reviewer.apps.recommendation_list') }}">
+                <h2>{{ _('References') }}</h2>
+                <p>{{ _('View recommendation letters for assigned applications.') }}</p>
+            </a>
+            {% endif %}
+
+            {# Advisor add-on #}
+            {% if 'ADVISOR' in roles %}
+            <a class="dashboard-box" href="{{ url_for('advisor.ads.advisees_list') }}">
+                <h2>{{ _('Advisees') }}</h2>
+                <p>{{ _('View list of your advisees.') }}</p>
+            </a>
+            {% endif %}
+        {% endif %}
+    </div>
+    {% if 'ADMIN' in (session.get('roles') or [session.get('role')]) %}
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h1>{{ _('Application Logs') }}</h1>
+                <form method="POST" action="{{ url_for('system_admin.clear_logs') }}">
+                    <button type="submit" class="btn-danger" style="width: auto; padding: 8px 16px;">
+                        {{ _('Clear Logs') }}
+                    </button>
+                </form>
+            </div>
+
+            <div style="background: #1e1e1e; border-radius: 8px; padding: 16px; font-family: monospace; font-size: 13px; max-height: 600px; overflow-y: auto;">
+                {% if logs %}
+                    {% for log in logs | reverse %}
+
+                        {% set log_color = '#fff' %}
+                        {% if log.level == 'DEBUG' %}{% set log_color = '#888' %}
+                        {% elif log.level == 'INFO' %}{% set log_color = '#4fc3f7' %}
+                        {% elif log.level == 'WARNING' %}{% set log_color = '#ffb74d' %}
+                        {% elif log.level == 'ERROR' %}{% set log_color = '#ef5350' %}
+                        {% elif log.level == 'CRITICAL' %}{% set log_color = '#ff1744' %}
+                        {% endif %}
+
+                        <div style="padding: 4px 0; border-bottom: 1px solid #2e2e2e; color: {{ log_color }}">
+                            <span style="color: #666;">{{ log.time }}</span>
+                            <span style="font-weight: bold; margin: 0 8px;">{{ log.level }}</span>
+                            <span style="color: #aaa;">[{{ log.module }}]</span>
+                            <span style="margin-left: 8px;">{{ log.message }}</span>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="color: #666;">{{ _('No log entries yet.') }}</p>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

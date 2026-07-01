@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Login') }}{% endblock %}
+
+{% block content %}
+<style>
+    .oauth-btn {
+        display: block;
+        width: 100%;
+        text-align: center;
+        background: #475569;
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 12px;
+    }
+</style>
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+    <h1>{{ _('Login') }}</h1>
+    <form method="POST" action="{{ url_for('auth.login') }}">
+        <div>
+            <label for="username">{{ _('Username') }}</label>
+            <input type="text" id="username" name="username" placeholder="{{ _('Enter your username') }}" required>
+        </div>
+
+        <div>
+            <label for="password">{{ _('Password') }}</label>
+            <input type="password" id="password" name="password" placeholder="{{ _('Enter your password') }}" required>
+        </div>
+
+        <button type="submit">{{ _('Login') }}</button>
+    </form>
+    <div style="margin-top: 1rem; display: grid; gap: 0.5rem;">
+        <a href="{{ url_for('oauth_start', provider='google', mode='login') }}" class="oauth-btn">{{ _('Continue with Google') }}</a>
+        <a href="{{ url_for('oauth_start', provider='github', mode='login') }}" class="oauth-btn">{{ _('Continue with GitHub') }}</a>
+    </div>
+    <p style="margin-top: 1rem;">{{ _("Don't have an account?") }} <a href="{{ url_for('auth.register') }}">{{ _('Register') }}</a></p>
+</div>
+
+<div class="card" style="max-width: 900px; margin: 2rem auto;">
+    <h3 style="margin-bottom: 0.5rem;">{{ _('Demonstration Accounts') }}</h3>
+    <p style="color: #475569; margin-bottom: 1rem;">
+        {{ _('These credentials are seeded by') }} <code>Reset DB</code>/<code>create_db.sql</code> {{ _('for local demonstrations.') }}
+    </p>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="border-bottom: 2px solid #ddd;">
+                <th style="text-align: left; padding: 0.5rem; font-weight: bold;">{{ _('Role') }}</th>
+                <th style="text-align: left; padding: 0.5rem; font-weight: bold;">{{ _('Name') }}</th>
+                <th style="text-align: left; padding: 0.5rem; font-weight: bold;">{{ _('Username') }}</th>
+                <th style="text-align: left; padding: 0.5rem; font-weight: bold;">{{ _('Password') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 0.5rem;">{{ _('Admin') }}</td>
+                <td style="padding: 0.5rem;">{{ _('System Admin') }}</td>
+                <td style="padding: 0.5rem;"><code>admin</code></td>
+                <td style="padding: 0.5rem;"><code>admin123</code></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 0.5rem;">{{ _('GS') }}</td>
+                <td style="padding: 0.5rem;">{{ _('Grad Secretary') }}</td>
+                <td style="padding: 0.5rem;"><code>gs</code></td>
+                <td style="padding: 0.5rem;"><code>gs123</code></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 0.5rem;">{{ _('Registrar') }}</td>
+                <td style="padding: 0.5rem;">{{ _('Registrar') }}</td>
+                <td style="padding: 0.5rem;"><code>registrar</code></td>
+                <td style="padding: 0.5rem;"><code>registrar123</code></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 0.5rem;">{{ _('CAC') }}</td>
+                <td style="padding: 0.5rem;">{{ _('CAC Chair') }}</td>
+                <td style="padding: 0.5rem;"><code>cac</code></td>
+                <td style="padding: 0.5rem;"><code>cac123</code></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 0.5rem;">{{ _('Instructor') }}</td>
+                <td style="padding: 0.5rem;">Narahari</td>
+                <td style="padding: 0.5rem;"><code>narahari</code></td>
+                <td style="padding: 0.5rem;"><code>narahari123</code></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 0.5rem;">{{ _('Instructor') }}</td>
+                <td style="padding: 0.5rem;">Choi</td>
+                <td style="padding: 0.5rem;"><code>choi</code></td>
+                <td style="padding: 0.5rem;"><code>choi123</code></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 0.5rem;">{{ _('Advisor') }}</td>
+                <td style="padding: 0.5rem;">Parmer</td>
+                <td style="padding: 0.5rem;"><code>parmer</code></td>
+                <td style="padding: 0.5rem;"><code>parmer123</code></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 0.5rem;">{{ _('Reviewer') }}</td>
+                <td style="padding: 0.5rem;">Heler Wood</td>
+                <td style="padding: 0.5rem;"><code>wood</code></td>
+                <td style="padding: 0.5rem;"><code>wood123</code></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 0.5rem;">{{ _('Student') }}</td>
+                <td style="padding: 0.5rem;">Billie Holiday</td>
+                <td style="padding: 0.5rem;"><code>billie</code></td>
+                <td style="padding: 0.5rem;"><code>billie123</code></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 0.5rem;">{{ _('Student') }}</td>
+                <td style="padding: 0.5rem;">Diana Krall</td>
+                <td style="padding: 0.5rem;"><code>diana</code></td>
+                <td style="padding: 0.5rem;"><code>diana123</code></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 0.5rem;">{{ _('Student') }}</td>
+                <td style="padding: 0.5rem;">Paul McCartney</td>
+                <td style="padding: 0.5rem;"><code>paul</code></td>
+                <td style="padding: 0.5rem;"><code>paul123</code></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 0.5rem;">{{ _('Student') }}</td>
+                <td style="padding: 0.5rem;">George Harrison</td>
+                <td style="padding: 0.5rem;"><code>george</code></td>
+                <td style="padding: 0.5rem;"><code>george123</code></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 0.5rem;">{{ _('Student') }}</td>
+                <td style="padding: 0.5rem;">Ringo Starr (PhD)</td>
+                <td style="padding: 0.5rem;"><code>ringoS</code></td>
+                <td style="padding: 0.5rem;"><code>ringoS123</code></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 0.5rem;">{{ _('Alumni') }}</td>
+                <td style="padding: 0.5rem;">Eric Clapton</td>
+                <td style="padding: 0.5rem;"><code>eric</code></td>
+                <td style="padding: 0.5rem;"><code>eric123</code></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 0.5rem;">{{ _('Applicant') }}</td>
+                <td style="padding: 0.5rem;">John Lennon</td>
+                <td style="padding: 0.5rem;"><code>john</code></td>
+                <td style="padding: 0.5rem;"><code>john123</code></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 0.5rem;">{{ _('Applicant') }}</td>
+                <td style="padding: 0.5rem;">Ringo Starr (Applicant)</td>
+                <td style="padding: 0.5rem;"><code>ringoA</code></td>
+                <td style="padding: 0.5rem;"><code>ringoA123</code></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Final Decision') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Final Decision') }}</h1>
+    <p>{{ _('Review the application, summarize reviews, and record the committee decision.') }}</p>
+</div>
+
+<div class="card">
+    <h2>{{ _('Applicant Summary') }}</h2>
+
+    <p>
+        <strong>{{ _('Name:') }}</strong>
+        {{ application['first_name'] }}
+        {% if application['middle_name'] %}
+            {{ application['middle_name'] }}
+        {% endif %}
+        {{ application['last_name'] }}
+    </p>
+
+    <p><strong>{{ _('Application ID:') }}</strong> {{ application['app_id'] }}</p>
+
+    <p>
+        <strong>{{ _('Program:') }}</strong>
+        {{ application['program_code'] }}
+        {% if application['program_name'] %}
+            - {{ application['program_name'] }}
+        {% endif %}
+    </p>
+
+    <p><strong>{{ _('Semester and Year:') }}</strong> {{ application['semester'] }} {{ application['app_year'] }}</p>
+    <p><strong>{{ _('Email:') }}</strong> {{ application['email'] }}</p>
+    <p><strong>{{ _('Status:') }}</strong> {{ application['workflow_status_code']|replace('_', ' ')|title }}</p>
+
+    {% if application['decision_code'] %}
+        <p><strong>{{ _('Existing Decision:') }}</strong> {{ application['decision_code'] }}</p>
+        <p><strong>{{ _('Recorded At:') }}</strong> {{ application['decision_at'] }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>{{ _('Review Summary') }}</h2>
+    <ul>
+        <li>{{ _('Reject:') }} {{ review_summary['reject_count'] }}</li>
+        <li>{{ _('Borderline:') }} {{ review_summary['borderline_count'] }}</li>
+        <li>{{ _('Admit without Aid:') }} {{ review_summary['admit_no_aid_count'] }}</li>
+        <li>{{ _('Admit with Aid:') }} {{ review_summary['admit_with_aid_count'] }}</li>
+    </ul>
+</div>
+
+<div class="card">
+    <h2>{{ _('Reviewer Evaluations') }}</h2>
+
+    {% if reviews %}
+        {% for review in reviews %}
+            <div style="margin-bottom: 1.5rem;">
+                <p>
+                    <strong>{{ _('Reviewer:') }}</strong>
+                    {{ review['reviewer_first_name'] }} {{ review['reviewer_last_name'] }}
+                </p>
+                <p><strong>{{ _('Recommendation:') }}</strong> {{ review['recommendation_code'] or _('Pending') }}</p>
+
+                {% if review['recommended_advisor_first_name'] %}
+                    <p>
+                        <strong>{{ _('Recommended Advisor:') }}</strong>
+                        {{ review['recommended_advisor_first_name'] }}
+                        {{ review['recommended_advisor_last_name'] }}
+                    </p>
+                {% endif %}
+
+                {% if review['recommended_advisor_email'] %}
+                    <p><strong>{{ _('Advisor Email:') }}</strong> {{ review['recommended_advisor_email'] }}</p>
+                {% endif %}
+
+                {% if review['reject_reason_code'] %}
+                    <p><strong>{{ _('Reject Reason:') }}</strong> {{ review['reject_reason_code'] }}</p>
+                {% endif %}
+
+                {% if review['deficiency_courses'] %}
+                    <p><strong>{{ _('Deficiency Courses:') }}</strong> {{ review['deficiency_courses'] }}</p>
+                {% endif %}
+
+                {% if review['comments'] %}
+                    <p><strong>{{ _('Comments:') }}</strong> {{ review['comments'] }}</p>
+                {% endif %}
+
+                <p><strong>{{ _('Submitted At:') }}</strong> {{ review['submitted_at'] or _('Not submitted') }}</p>
+
+                {% set letter_reviews = reference_assessments_by_review.get(review['review_id'], []) %}
+                {% if letter_reviews %}
+                    <p><strong>{{ _('Recommendation Letter Assessments:') }}</strong></p>
+                    <ul>
+                        {% for item in letter_reviews %}
+                            <li style="margin-bottom: 0.75rem;">
+                                <strong>
+                                    {{ _('Letter #%(slot)s', slot=item['slot_no']) }}
+                                </strong>
+                                {{ _('from') }} {{ item['ref_first_name'] }} {{ item['ref_last_name'] }}
+                                {% if item['ref_email'] %}
+                                    ({{ item['ref_email'] }})
+                                {% endif %}
+
+                                <br>
+                                <span>{{ _('Rating:') }} {{ item['letter_rating'] if item['letter_rating'] is not none else _('N/A') }}</span>
+                                |
+                                <span>{{ _('Generic:') }} {% if item['is_generic'] is sameas true %}{{ _('Yes') }}{% elif item['is_generic'] is sameas false %}{{ _('No') }}{% else %}{{ _('N/A') }}{% endif %}</span>
+                                |
+                                <span>{{ _('Credible:') }} {% if item['is_credible'] is sameas true %}{{ _('Yes') }}{% elif item['is_credible'] is sameas false %}{{ _('No') }}{% else %}{{ _('N/A') }}{% endif %}</span>
+
+                                {% if item['letter_text'] %}
+                                    <details style="margin-top: 0.4rem;">
+                                        <summary>{{ _('View Submitted Letter') }}</summary>
+                                        <div style="white-space: pre-wrap; margin-top: 0.5rem;">
+                                            {{ item['letter_text'] }}
+                                        </div>
+                                    </details>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+            </div>
+            {% if not loop.last %}<hr>{% endif %}
+        {% endfor %}
+    {% else %}
+        <p>{{ _('No submitted reviews found.') }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>{{ _('Committee Final Decision') }}</h2>
+
+    {% if application['decision_code'] %}
+        <p>{{ _('This application already has a recorded final decision.') }}</p>
+
+        {% if application['internal_note'] %}
+            <p><strong>{{ _('Internal Note:') }}</strong> {{ application['internal_note'] }}</p>
+        {% endif %}
+    {% else %}
+        <form method="POST">
+            <p>
+                <label for="decision_code"><strong>{{ _('Final Decision:') }}</strong></label><br>
+                <select name="decision_code" id="decision_code" required>
+                    <option value="">{{ _('Select Decision') }}</option>
+                    <option value="ADMIT">{{ _('Admit') }}</option>
+                    <option value="ADMIT_WITH_AID">{{ _('Admit with Aid') }}</option>
+                    <option value="REJECT">{{ _('Reject') }}</option>
+                </select>
+            </p>
+
+            <p>
+                <label for="internal_note"><strong>{{ _('Internal Note:') }}</strong></label><br>
+                <textarea
+                    id="internal_note"
+                    name="internal_note"
+                    rows="5"
+                    cols="80"
+                    placeholder="{{ _('Optional note for committee/administrative use only') }}"
+                >{{ application['internal_note'] or '' }}</textarea>
+            </p>
+
+            <p>
+                <button type="submit">{{ _('Submit Final Decision') }}</button>
+            </p>
+        </form>
+    {% endif %}
+</div>
+
+<div class="card">
+    <p>
+        <a href="{{ url_for('cac.apps.admissions_review_dashboard') }}">
+            {{ _('Back to Admissions Review Dashboard') }}
+        </a>
+    </p>
+</div>
+{% endblock %}

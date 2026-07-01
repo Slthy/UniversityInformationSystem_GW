@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Alumni Report') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Alumni Report') }}</h1>
+    <p>{{ _('Browse program alumni filterable by graduation term, year, and degree program.') }}</p>
+</div>
+
+<div class="card">
+    <form method="GET" action="{{ url_for('grad_secretery.ads.gs_alumni_report') }}" class="filter-form">
+        <div class="filter-row">
+            <div class="filter-group">
+                <label for="semester">{{ _('Semester:') }}</label>
+                <select id="semester" name="semester">
+                    <option value="">{{ _('All') }}</option>
+                    <option value="Spring" {% if sel_semester == 'Spring' %}selected{% endif %}>{{ _('Spring') }}</option>
+                    <option value="Fall"   {% if sel_semester == 'Fall'   %}selected{% endif %}>{{ _('Fall') }}</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="year">{{ _('Year:') }}</label>
+                <select id="year" name="year">
+                    <option value="">{{ _('All') }}</option>
+                    {% for y in years %}
+                    <option value="{{ y }}" {% if sel_year == y|string %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="program_id">{{ _('Program:') }}</label>
+                <select id="program_id" name="program_id">
+                    <option value="">{{ _('All') }}</option>
+                    {% for prog in programs %}
+                    <option value="{{ prog['program_id'] }}"
+                        {% if sel_program_id == prog['program_id']|string %}selected{% endif %}>
+                        {{ prog['program_code'] }} - {{ prog['degree_level'] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn-primary">{{ _('Filter') }}</button>
+            <a href="{{ url_for('grad_secretery.ads.gs_alumni_report') }}" class="btn-secondary">{{ _('Clear') }}</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table class="records-table">
+            <thead>
+                <tr>
+                    <th>{{ _('Name') }}</th>
+                    <th>{{ _('Email') }}</th>
+                    <th>{{ _('Program') }}</th>
+                    <th>{{ _('Degree Level') }}</th>
+                    <th>{{ _('Graduation Term') }}</th>
+                    <th>{{ _('Graduation Year') }}</th>
+                    <th>{{ _('Final GPA') }}</th>
+                    <th>{{ _('Graduated') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alum in alumni_list %}
+                <tr>
+                    <td>{{ alum['first_name'] }} {{ alum['last_name'] }}</td>
+                    <td>{{ alum['email'] }}</td>
+                    <td>{{ alum['program_code'] }}</td>
+                    <td>{{ alum['degree_level'] }}</td>
+                    <td>{{ alum['term_name'] }}</td>
+                    <td>{{ alum['graduation_year'] }}</td>
+                    <td>{{ '%.2f'|format(alum['final_gpa']) if alum['final_gpa'] is not none else '—' }}</td>
+                    <td class="nowrap">{{ alum['graduated_at'].strftime('%Y-%m-%d') if alum['graduated_at'] else '—' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="center">{{ _('No alumni found.') }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+.filter-form { margin-top: 16px; }
+.filter-row  { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+.filter-group { display: flex; flex-direction: column; gap: 4px; }
+.filter-group label { font-weight: bold; font-size: 0.95rem; }
+.filter-group select { padding: 8px; min-width: 180px; border: 1px solid #ccc; border-radius: 4px; }
+.btn-primary, .btn-secondary { padding: 8px 16px; border-radius: 4px; text-decoration: none;
+    display: inline-block; border: none; cursor: pointer; font-size: 0.95rem; white-space: nowrap; }
+.btn-primary  { background-color: #2563eb; color: white; }
+.btn-primary:hover  { background-color: #1d4ed8; }
+.btn-secondary { background-color: #6b7280; color: white; }
+.btn-secondary:hover { background-color: #5a6370; }
+.table-wrap { overflow-x: auto; }
+.records-table th, .records-table td { vertical-align: middle; }
+.center { text-align: center; }
+.nowrap { white-space: nowrap; }
+</style>
+{% endblock %}

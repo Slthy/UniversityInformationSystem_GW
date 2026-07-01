@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Applicant Dashboard') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    {% if person %}
+        <h1>{{ _('Welcome, %(name)s!', name=person['first_name']) }}</h1>
+        <p>
+            {{ _('Use the applicant dashboard below to manage your graduate admissions workflow.') }}
+        </p>
+    {% else %}
+        <h1>{{ _('Applicant Dashboard') }}</h1>
+        <p>{{ _('Use the options below to manage your graduate admissions workflow.') }}</p>
+    {% endif %}
+
+    {% if latest_application %}
+        <p>
+            <strong>{{ _('Latest Application:') }}</strong>
+            {{ latest_application['program_code'] }}
+            {% if latest_application['program_name'] %}
+                - {{ latest_application['program_name'] }}
+            {% endif %}
+            {{ _('for') }} {{ latest_application['semester'] }} {{ latest_application['app_year'] }}
+        </p>
+        <p>
+            <strong>{{ _('Workflow Status:') }}</strong>
+            {{ latest_application['workflow_status_code']|replace('_', ' ')|title }}
+        </p>
+        <p>
+            <strong>{{ _('Decision:') }}</strong>
+            {{ latest_application['decision_code'] or _('Pending') }}
+        </p>
+    {% else %}
+        <p>{{ _('You do not have an application on file yet. Start with the application card below.') }}</p>
+    {% endif %}
+
+    <div class="dashboard-grid">
+        <a class="dashboard-box" href="{{ url_for('applicant.apps.application') }}">
+            <h2>{{ _('Application') }}</h2>
+            <p>{{ _('Fill out a new application or continue working on your admissions information.') }}</p>
+        </a>
+
+        <a class="dashboard-box" href="{{ url_for('applicant.apps.status') }}">
+            <h2>{{ _('Application Status') }}</h2>
+            <p>{{ _('Check transcript progress, recommendation progress, and your current admissions status.') }}</p>
+        </a>
+
+        {% if offer_application %}
+            <a class="dashboard-box" href="{{ url_for('applicant.apps.accept_offer', app_id=offer_application['app_id']) }}">
+                <h2>{{ _('Admission Offer') }}</h2>
+                <p>{{ _('Review your offer and accept it when you are ready to move forward.') }}</p>
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+{% if applications %}
+    <div class="card">
+        <h2>{{ _('Your Applications') }}</h2>
+        <table border="1" cellpadding="8">
+            <tr>
+                <th>{{ _('Application ID') }}</th>
+                <th>{{ _('Program') }}</th>
+                <th>{{ _('Term') }}</th>
+                <th>{{ _('Workflow Status') }}</th>
+                <th>{{ _('Decision') }}</th>
+            </tr>
+            {% for app in applications %}
+                <tr>
+                    <td>{{ app['app_id'] }}</td>
+                    <td>
+                        {{ app['program_code'] }}
+                        {% if app['program_name'] %}
+                            - {{ app['program_name'] }}
+                        {% endif %}
+                    </td>
+                    <td>{{ app['semester'] }} {{ app['app_year'] }}</td>
+                    <td>{{ app['workflow_status_code']|replace('_', ' ')|title }}</td>
+                    <td>{{ app['decision_code'] or _('Pending') }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Application Status') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Application Status') }}</h1>
+    <p>
+        {{ _('Track transcript intake, review progress, final-decision readiness, deposits, and matriculation.') }}
+    </p>
+</div>
+
+<div class="card" id="materials">
+    <h2>{{ _('Transcript Pending Applications') }}</h2>
+
+    {% if transcript_pending_apps %}
+    <ul class="status-list">
+        {% for app in transcript_pending_apps %}
+            <li class="status-item">
+                <div>
+                    <strong>{{ _('Application ID:') }}</strong> {{ app['app_id'] }} ·
+                    {{ app['first_name'] }} {{ app['last_name'] }} ·
+                    {{ app['program_code'] }} ·
+                    {{ app['semester'] }} {{ app['app_year'] }} ·
+                    <strong>{{ _('Pending transcripts:') }}</strong> {{ app['pending_transcript_count'] }}
+                </div>
+                <a class="action-link" href="{{ url_for('cac.apps.view_application', app_id=app['app_id']) }}">
+                    {{ _('View Application') }}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+        <p>{{ _('No transcript-pending applications.') }}</p>
+    {% endif %}
+</div>
+
+<div class="card" id="review-overview">
+    <h2>{{ _('Applications Ready for Reviewer Assignment') }}</h2>
+
+    {% if ready_apps %}
+        <ul class="status-list">
+            {% for app in ready_apps %}
+                <li class="status-item">
+                    <div>
+                        <strong>{{ _('Application ID:') }}</strong> {{ app['app_id'] }} ·
+                        {{ app['first_name'] }} {{ app['last_name'] }} ·
+                        {{ app['program_code'] }} ·
+                        {{ app['semester'] }} {{ app['app_year'] }}
+                    </div>
+                    <a class="action-link" href="{{ url_for('cac.apps.admissions_review_dashboard') }}">
+                        {{ _('Open Review Dashboard') }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>{{ _('No applications ready for reviewer assignment.') }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>{{ _('Applications Under Review') }}</h2>
+
+    {% if under_review_apps %}
+        <ul class="status-list">
+            {% for app in under_review_apps %}
+                <li class="status-item">
+                    <div>
+                        <strong>{{ _('Application ID:') }}</strong> {{ app['app_id'] }} ·
+                        {{ app['first_name'] }} {{ app['last_name'] }} ·
+                        {{ app['program_code'] }} ·
+                        <strong>{{ _('Reviews completed:') }}</strong>
+                        {{ app['completed_review_count'] }} / {{ app['assigned_review_count'] }}
+                    </div>
+                    <a class="action-link" href="{{ url_for('cac.apps.admissions_review_dashboard') }}">
+                        {{ _('View Progress') }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>{{ _('No applications currently under review.') }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>{{ _('Decision Ready Applications') }}</h2>
+
+    {% if decision_ready_apps %}
+        <ul class="status-list">
+            {% for app in decision_ready_apps %}
+                <li class="status-item">
+                    <div>
+                        <strong>{{ _('Application ID:') }}</strong> {{ app['app_id'] }} ·
+                        {{ app['first_name'] }} {{ app['last_name'] }} ·
+                        {{ app['program_code'] }} ·
+                        <strong>{{ _('Completed reviews:') }}</strong> {{ app['completed_review_count'] }}
+                    </div>
+                    <a class="action-link" href="{{ url_for('cac.apps.final_decision', app_id=app['app_id']) }}">
+                        {{ _('Enter Final Decision') }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>{{ _('No applications ready for final decision.') }}</p>
+    {% endif %}
+</div>
+
+<div class="card" id="deposits">
+    <h2>{{ _('Applications Ready for Deposit') }}</h2>
+
+    {% if deposit_ready_apps %}
+        <ul class="status-list">
+            {% for app in deposit_ready_apps %}
+                <li class="status-item">
+                    <div>
+                        <strong>{{ _('Application ID:') }}</strong> {{ app['app_id'] }} ·
+                        {{ app['first_name'] }} {{ app['last_name'] }} ·
+                        {{ app['program_code'] }} ·
+                        {{ app['semester'] }} {{ app['app_year'] }} ·
+                        <strong>{{ _('Offer accepted:') }}</strong> {{ app['accepted_at'] }}
+                    </div>
+
+                    <form method="POST" action="{{ url_for('grad_secretery.apps.record_deposit', app_id=app['app_id']) }}" class="inline-form">
+                        <button type="submit" class="btn-inline">{{ _('Mark Deposit Received') }}</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>{{ _('No applications are ready for deposit recording.') }}</p>
+    {% endif %}
+</div>
+
+<div class="card" id="matriculation">
+    <h2>{{ _('Applications Ready for Matriculation') }}</h2>
+
+    {% if matriculation_ready_apps %}
+        <ul class="status-list">
+            {% for app in matriculation_ready_apps %}
+                <li class="status-item">
+                    <div>
+                        <strong>{{ _('Application ID:') }}</strong> {{ app['app_id'] }} ·
+                        {{ app['first_name'] }} {{ app['last_name'] }} ·
+                        {{ app['program_code'] }} ·
+                        {{ app['semester'] }} {{ app['app_year'] }} ·
+                        <strong>{{ _('Deposit received:') }}</strong> {{ app['deposit_received_at'] }}
+                    </div>
+
+                    <form method="POST" action="{{ url_for('grad_secretery.apps.matriculate_applicant', app_id=app['app_id']) }}" class="inline-form">
+                        <button type="submit" class="btn-inline">{{ _('Matriculate Applicant') }}</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>{{ _('No applications are ready for matriculation.') }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <p>
+        <a href="{{ url_for('grad_secretery.apps.gs_admissions') }}">{{ _('Back to Admissions Graduate Secretary Dashboard') }}</a>
+    </p>
+</div>
+
+<style>
+.status-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+}
+
+.status-item {
+    border: 1px solid #dbe2ea;
+    border-radius: 10px;
+    padding: 12px;
+    background: #f8fafc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.action-link {
+    color: #1d4ed8;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.action-link:hover {
+    text-decoration: underline;
+}
+
+.inline-form {
+    display: inline;
+    width: auto;
+}
+
+.btn-inline {
+    width: auto;
+    padding: 8px 12px;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,960 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Graduate Application') }}{% endblock %}
+
+{% block content %}
+{% if error_message %}
+<div class="card" style="border-color: #dc2626; background: #fef2f2;">
+    <p style="color: #991b1b; font-weight: 600; margin: 0;">
+        {{ error_message }}
+    </p>
+</div>
+{% endif %}
+
+<div class="card">
+    <h1>{{ _('Graduate Admissions Application') }}</h1>
+
+    <div class="step-indicator">
+        <div class="step-dot active" id="step-1-dot">1</div>
+        <div class="step-dot" id="step-2-dot">2</div>
+        <div class="step-dot" id="step-3-dot">3</div>
+        <div class="step-dot" id="step-4-dot">4</div>
+        <div class="step-dot" id="step-5-dot">5</div>
+        <div class="step-dot" id="step-6-dot">6</div>
+        <div class="step-dot" id="step-7-dot">7</div>
+        <div class="step-dot" id="step-8-dot">8</div>
+    </div>
+
+    <p class="step-label" id="step-label">{{ _('Step 1 of 8: Personal Information') }}</p>
+
+    <form method="POST" action="{{ url_for('applicant.apps.application') }}" id="appForm" novalidate>
+        <div class="form-step active" id="step-1">
+            <h2>{{ _('Personal Information') }}</h2>
+
+            <label>{{ _('First Name') }}: <span class="req">*</span></label>
+            <input type="text" name="first_name" required maxlength="100"
+                value="{{ form_data.get('first_name', '') if form_data else '' }}"
+                pattern="[A-Za-zÀ-ɏ'\- ]{1,100}"
+                title="{{ _('First name: letters, hyphens, apostrophes, spaces only') }}"
+                oninvalid="showError(this, 'Please enter a valid first name.')"
+                oninput="clearError(this)">
+            <span class="error-msg" id="err-first_name"></span>
+
+            <label>{{ _('Middle Name') }}:</label>
+            <input type="text" name="middle_name" maxlength="100"
+                value="{{ form_data.get('middle_name', '') if form_data else '' }}"
+                pattern="[A-Za-zÀ-ɏ'\- ]{0,100}"
+                oninput="clearError(this)">
+            <span class="error-msg" id="err-middle_name"></span>
+
+            <label>{{ _('Last Name') }}: <span class="req">*</span></label>
+            <input type="text" name="last_name" required maxlength="100"
+                value="{{ form_data.get('last_name', '') if form_data else '' }}"
+                pattern="[A-Za-zÀ-ɏ'\- ]{1,100}"
+                title="{{ _('Last name: letters, hyphens, apostrophes, spaces only') }}"
+                oninvalid="showError(this, 'Please enter a valid last name.')"
+                oninput="clearError(this)">
+            <span class="error-msg" id="err-last_name"></span>
+
+            <label>{{ _('Email') }}: <span class="req">*</span></label>
+            <input type="email" name="email" required maxlength="255"
+                value="{{ form_data.get('email', '') if form_data else '' }}"
+                oninvalid="showError(this, 'Please enter a valid email address.')"
+                oninput="clearError(this)">
+            <span class="error-msg" id="err-email"></span>
+
+            <label>{{ _('Phone') }}:</label>
+            <input type="tel" name="phone" maxlength="25"
+                value="{{ form_data.get('phone', '') if form_data else '' }}"
+                pattern="[0-9+\-\(\) ]{7,25}"
+                title="{{ _('Phone number: digits, spaces, +, -, (, ) only') }}"
+                oninput="clearError(this)">
+            <span class="error-msg" id="err-phone"></span>
+
+            <label>{{ _('Date of Birth') }}: <span class="req">*</span></label>
+            <input type="date" name="date_of_birth" id="date_of_birth" required
+                value="{{ form_data.get('date_of_birth', '') if form_data else '' }}"
+                oninvalid="showError(this, 'Date of birth is required.')"
+                oninput="clearError(this); validateDob(this)">
+            <span class="error-msg" id="err-date_of_birth"></span>
+
+            <label>{{ _('SSN') }}: <span class="req">*</span></label>
+            <input type="password" name="ssn" required maxlength="9" minlength="9"
+                pattern="\d{9}" inputmode="numeric" autocomplete="off"
+                title="{{ _('SSN must be exactly 9 digits') }}"
+                placeholder="9 digits, no dashes"
+                oninvalid="showError(this, 'SSN must be exactly 9 digits.')"
+                oninput="this.value=this.value.replace(/\D/g, ''); clearError(this)">
+            <span class="error-msg" id="err-ssn"></span>
+        </div>
+        <div class="form-step" id="step-2">
+            <h2>{{ _('Address') }}</h2>
+
+            <label>{{ _('Address Line 1') }}: <span class="req">*</span></label>
+            <input type="text" name="line_one" required minlength="2" maxlength="255"
+                value="{{ form_data.get('line_one', '') if form_data else '' }}"
+                oninvalid="showError(this, 'Address line 1 is required.')"
+                oninput="clearError(this)">
+            <span class="error-msg" id="err-line_one"></span>
+
+            <label>{{ _('Address Line 2') }}:</label>
+            <input type="text" name="line_two" maxlength="255"
+                value="{{ form_data.get('line_two', '') if form_data else '' }}">
+
+            <label>{{ _('City') }}: <span class="req">*</span></label>
+            <input type="text" name="city" required maxlength="100"
+                value="{{ form_data.get('city', '') if form_data else '' }}"
+                oninvalid="showError(this, 'City is required.')"
+                oninput="clearError(this)">
+            <span class="error-msg" id="err-city"></span>
+
+            <label>{{ _('State / Region') }}:</label>
+            <input type="text" name="state_region" maxlength="100"
+                value="{{ form_data.get('state_region', '') if form_data else '' }}">
+
+            <label>{{ _('Postal Code') }}: <span class="req">*</span></label>
+            <input type="text" name="postal_code" required maxlength="20"
+                value="{{ form_data.get('postal_code', '') if form_data else '' }}"
+                oninvalid="showError(this, 'Postal code is required.')"
+                oninput="clearError(this)">
+            <span class="error-msg" id="err-postal_code"></span>
+
+            <label>{{ _('Country Code') }}:</label>
+            <input type="text" name="country_code"
+                value="{{ form_data.get('country_code', 'US') if form_data else 'US' }}"
+                maxlength="10">
+        </div>
+        <div class="form-step" id="step-3">
+            <h2>{{ _('Academic Information') }}</h2>
+
+            {% set cs_department = departments[0] if departments else None %}
+
+            <label>{{ _('Department') }}:</label>
+            <p>
+                {{ cs_department['department_code'] }} - {{ cs_department['department_name'] }}
+            </p>
+            <input
+                type="hidden"
+                name="department_id"
+                id="department_id"
+                value="{{ cs_department['department_id'] if cs_department else '' }}"
+            >            
+
+            <label>{{ _('Program') }}: <span class="req">*</span></label>
+            <select name="program_id" id="program_id" required
+                data-selected="{{ form_data.get('program_id', '') if form_data else '' }}"
+                onchange="clearError(this); toggleGRERequirement()"
+                oninvalid="showError(this, 'Please select a program.')">
+                <option value="">-- {{ _('SELECT A PROGRAM') }} --</option>
+            </select>
+            <span class="error-msg" id="err-program_id"></span>
+
+            <label>{{ _('Semester') }}: <span class="req">*</span></label>
+            <select name="semester" required
+                oninvalid="showError(this, 'Please select a semester.')"
+                onchange="clearError(this)">
+                <option value="">-- {{ _('SELECT A SEMESTER') }} --</option>
+                <option value="Spring" {% if form_data and form_data.get('semester') == 'Spring' %}selected{% endif %}>{{ _('Spring') }}</option>
+                <option value="Fall" {% if form_data and form_data.get('semester') == 'Fall' %}selected{% endif %}>{{ _('Fall') }}</option>
+            </select>
+            <span class="error-msg" id="err-semester"></span>
+
+            <label>{{ _('Year') }}: <span class="req">*</span></label>
+            <input type="number" name="app_year" min="2026" max="2035"
+                value="{{ form_data.get('app_year', '2026') if form_data else '2026' }}"
+                required
+                oninvalid="showError(this, 'Please enter a valid application year.')"
+                oninput="clearError(this)">
+            <span class="error-msg" id="err-app_year"></span>
+        </div>
+        <div class="form-step" id="step-4">
+            <h2>{{ _('Experience and Interests') }}</h2>
+
+            <label>{{ _('Areas of Interest') }}:</label>
+            <textarea name="areas_of_interest" rows="3" maxlength="200"
+                placeholder="{{ _('Example: AI, Machine Learning, Databases, Cybersecurity') }}">{{ form_data.get('areas_of_interest', '') if form_data else '' }}</textarea>
+
+            <label>{{ _('Experience Summary') }}:</label>
+            <textarea name="experience_summary" rows="4" maxlength="1000"
+                placeholder="{{ _('Summarize research, internships, teaching, projects, or professional experience') }}">{{ form_data.get('experience_summary', '') if form_data else '' }}</textarea>
+        </div>
+        <div class="form-step" id="step-5">
+            <h2>{{ _('Previous Degrees') }}</h2>
+            <p>{{ _('At least one previous degree is required. You may enter up to two.') }}</p>
+
+            {% set degree_types = form_data.getlist('degree_type[]') if form_data else [] %}
+            {% set degree_years = form_data.getlist('degree_year[]') if form_data else [] %}
+            {% set university_names = form_data.getlist('university_name[]') if form_data else [] %}
+            {% set major_names = form_data.getlist('major_name[]') if form_data else [] %}
+            {% set degree_gpas = form_data.getlist('degree_gpa[]') if form_data else [] %}
+
+            <div id="degrees-container">
+                <fieldset>
+                    <legend>{{ _('Degree #1') }}</legend>
+
+                    <label>{{ _('Degree Type') }}: <span class="req">*</span></label>
+                    <select name="degree_type[]" required
+                        oninvalid="showError(this, 'Please select a degree type.')"
+                        onchange="clearError(this)">
+                        <option value="">-- {{ _('SELECT') }} --</option>
+                        <option value="BS" {% if degree_types|length > 0 and degree_types[0] == 'BS' %}selected{% endif %}>{{ _('Bachelor of Science (BS)') }}</option>
+                        <option value="BA" {% if degree_types|length > 0 and degree_types[0] == 'BA' %}selected{% endif %}>{{ _('Bachelor of Arts (BA)') }}</option>
+                        <option value="MS" {% if degree_types|length > 0 and degree_types[0] == 'MS' %}selected{% endif %}>{{ _('Master of Science (MS)') }}</option>
+                    </select>
+
+                    <label>{{ _('Year Conferred') }}: <span class="req">*</span></label>
+                    <input type="number" name="degree_year[]" min="1950" max="2026" required
+                        value="{{ degree_years[0] if degree_years|length > 0 else '' }}"
+                        placeholder="{{ _('e.g. 2024') }}"
+                        oninvalid="showError(this, 'Enter a valid degree year.')"
+                        oninput="clearError(this)">
+
+                    <label>{{ _('University Name') }}: <span class="req">*</span></label>
+                    <input type="text" name="university_name[]" required minlength="2" maxlength="100"
+                        value="{{ university_names[0] if university_names|length > 0 else '' }}"
+                        oninvalid="showError(this, 'University name is required.')"
+                        oninput="clearError(this)">
+
+                    <label>{{ _('Major') }}: <span class="req">*</span></label>
+                    <input type="text" name="major_name[]" required minlength="2" maxlength="100"
+                        value="{{ major_names[0] if major_names|length > 0 else '' }}"
+                        oninvalid="showError(this, 'Major is required.')"
+                        oninput="clearError(this)">
+
+                    <label>{{ _('GPA') }}:</label>
+                    <input type="number" name="degree_gpa[]" step="0.01" min="0.00" max="4.00"
+                        value="{{ degree_gpas[0] if degree_gpas|length > 0 else '' }}"
+                        placeholder="{{ _('0.00 - 4.00') }}"
+                        oninvalid="showError(this, 'GPA must be between 0.00 and 4.00.')"
+                        oninput="clearError(this)">
+                </fieldset>
+            </div>
+
+            <button type="button" class="btn-secondary" onclick="addDegree()">{{ _('+ Add Another Degree') }}</button>
+        </div>
+        <div class="form-step" id="step-6">
+            <h2>{{ _('Standardized Test Scores') }}</h2>
+            <p id="gre-note" class="muted">{{ _('GRE verbal and quantitative scores are required for PhD applicants.') }}</p>
+
+            <fieldset>
+                <legend>{{ _('GRE') }}</legend>
+
+                <label>{{ _('Verbal Score (130-170)') }}: <span id="gre-req-star" class="req"></span></label>
+                <input type="number" name="verbal" id="gre-verbal" min="130" max="170"
+                    value="{{ form_data.get('verbal', '') if form_data else '' }}"
+                    placeholder="130-170"
+                    oninput="updateGRETotal(); clearError(this)"
+                    oninvalid="showError(this, 'Verbal score must be 130-170.')">
+                <span class="error-msg" id="err-verbal"></span>
+
+                <label>{{ _('Quantitative Score (130-170)') }}: <span id="gre-req-star2" class="req"></span></label>
+                <input type="number" name="quantitative" id="gre-quant" min="130" max="170"
+                    value="{{ form_data.get('quantitative', '') if form_data else '' }}"
+                    placeholder="130-170"
+                    oninput="updateGRETotal(); clearError(this)"
+                    oninvalid="showError(this, 'Quantitative score must be 130-170.')">
+                <span class="error-msg" id="err-quantitative"></span>
+
+                <label>{{ _('Total Score') }}:</label>
+                <output id="greTotal">-</output>
+
+                <label>{{ _('GRE Exam Date') }}:</label>
+                <input type="date" name="gre_exam_date" id="gre_exam_date"
+                    value="{{ form_data.get('gre_exam_date', '') if form_data else '' }}"
+                    oninput="validatePastDate(this, 'GRE exam date cannot be in the future.')">
+                <span class="error-msg" id="err-gre_exam_date"></span>
+
+                <label>{{ _('Subject Test Name') }}:</label>
+                <input type="text" name="subject_name" maxlength="50"
+                    value="{{ form_data.get('subject_name', '') if form_data else '' }}">
+
+                <label>{{ _('Subject Test Score (200-990)') }}:</label>
+                <input type="number" name="subject_score" min="200" max="990" step="10"
+                    value="{{ form_data.get('subject_score', '') if form_data else '' }}"
+                    placeholder="200-990"
+                    oninvalid="showError(this, 'Subject score must be 200-990.')"
+                    oninput="clearError(this)">
+                <span class="error-msg" id="err-subject_score"></span>
+            </fieldset>
+
+            <fieldset>
+                <legend>{{ _('TOEFL') }}</legend>
+
+                <label>{{ _('TOEFL Score (0-120)') }}:</label>
+                <input type="number" name="toefl_score" min="0" max="120"
+                    value="{{ form_data.get('toefl_score', '') if form_data else '' }}"
+                    placeholder="0-120"
+                    oninvalid="showError(this, 'TOEFL score must be between 0 and 120.')"
+                    oninput="clearError(this)">
+                <span class="error-msg" id="err-toefl_score"></span>
+
+                <label>{{ _('TOEFL Exam Date') }}:</label>
+                <input type="date" name="toefl_exam_date" id="toefl_exam_date"
+                    value="{{ form_data.get('toefl_exam_date', '') if form_data else '' }}"
+                    oninput="validatePastDate(this, 'TOEFL exam date cannot be in the future.')">
+                <span class="error-msg" id="err-toefl_exam_date"></span>
+            </fieldset>
+        </div>
+        <div class="form-step" id="step-7">
+            <h2>{{ _('Work Experience') }}</h2>
+            <p>{{ _('Add any relevant work experience (optional).') }}</p>
+
+            <div id="work-container"></div>
+
+            <button type="button" class="btn-secondary" onclick="addWorkExperience()">{{ _('+ Add Work Experience') }}</button>
+        </div>
+        <div class="form-step" id="step-8">
+            <h2>{{ _('Transcript & Letter of Recommendation') }}</h2>
+
+            <fieldset>
+                <legend>{{ _('Official Transcript Delivery') }}</legend>
+
+                <label>
+                    <input type="radio" name="transcript_method" value="MAIL"
+                        {% if not form_data or form_data.get('transcript_method', 'MAIL') == 'MAIL' %}checked{% endif %}
+                        onchange="toggleTranscriptMethod()">
+                    {{ _('Transcript will be mailed') }}
+                </label>
+
+                <label>
+                    <input type="radio" name="transcript_method" value="ONLINE"
+                        {% if form_data and form_data.get('transcript_method') == 'ONLINE' %}checked{% endif %}
+                        onchange="toggleTranscriptMethod()">
+                    {{ _('Transcript will be submitted online') }}
+                </label>
+
+                <div id="mailed-field">
+                    <label>{{ _('Date Sent or Expected Date') }}:</label>
+                    <input type="date" name="mailed_sent_at" id="mailed_sent_at"
+                        value="{{ form_data.get('mailed_sent_at', '') if form_data else '' }}"
+                        oninput="validatePastDate(this, 'Mailed date cannot be in the future.')">
+                    <span class="error-msg" id="err-mailed_sent_at"></span>
+                </div>
+
+                <div id="registrar-field" style="display: none;">
+                    <label>{{ _('Registrar URL') }}: <span class="req">*</span></label>
+                    <input type="url" name="registrar_url" id="registrar_url" maxlength="255"
+                        value="{{ form_data.get('registrar_url', '') if form_data else '' }}"
+                        placeholder="{{ _('https://registrar.example.edu/transcript') }}">
+                </div>
+            </fieldset>
+
+            <p>{{ _('You may add up to 3 letters of recommendation.') }}</p>
+
+            <div id="recommendations-container"></div>
+
+            <button type="button" class="btn-secondary" onclick="addRecommendation()">{{ _('+ Add Recommendation') }}</button>
+        </div>
+
+        <div class="form-navigation">
+            <button type="button" id="prevBtn" class="btn-secondary" style="display: none;" onclick="changeStep(-1)">{{ _('Previous') }}</button>
+            <button type="button" id="nextBtn" class="btn-primary" onclick="changeStep(1)">{{ _('Next') }}</button>
+            <button type="submit" id="submitBtn" style="display: none;" >{{ _('Submit Application') }}</button>
+        </div>
+    </form>
+</div>
+
+<style>
+    .req { color: #dc2626; }
+    .error-msg { color: #dc2626; font-size: 0.85em; display: none; margin-top: 2px; }
+    .muted { color: #666; font-style: italic; }
+    textarea { width: 100%; }
+    input:invalid, select:invalid, textarea:invalid { border: 1px solid #dc2626; }
+
+    .step-indicator { display: flex; gap: 12px; margin: 20px 0; justify-content: center; }
+    .step-dot {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        color: #475569;
+        transition: all 0.3s ease;
+    }
+    .step-dot.active { background: #2563eb; color: white; }
+    .step-label { text-align: center; margin: 10px 0 20px; color: #475569; }
+
+    .form-step { display: none; }
+    .form-step.active { display: block; }
+
+    .form-navigation { display: flex; gap: 12px; justify-content: center; margin-top: 30px; }
+    .btn-primary { background: #2563eb; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #475569; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .btn-secondary:hover { background: #334155; }
+
+    fieldset { border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; margin: 12px 0; position: relative; }
+    legend { padding: 0 8px; font-weight: 600; }
+    .close-btn { position: absolute; top: 12px; right: 12px; background: none; border: none; color: #dc2626; font-size: 24px; cursor: pointer; padding: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; }
+    .close-btn:hover { color: #991b1b; background: none; }
+</style>
+
+<script>
+    let currentStep = 1;
+    const totalSteps = 8;
+    const submittedDegreeRows = {
+        degreeTypes: {{ (form_data.getlist('degree_type[]') if form_data else [])|tojson }},
+        degreeYears: {{ (form_data.getlist('degree_year[]') if form_data else [])|tojson }},
+        universityNames: {{ (form_data.getlist('university_name[]') if form_data else [])|tojson }},
+        majorNames: {{ (form_data.getlist('major_name[]') if form_data else [])|tojson }},
+        degreeGpas: {{ (form_data.getlist('degree_gpa[]') if form_data else [])|tojson }},
+    };
+    const submittedWorkRows = {
+        employerNames: {{ (form_data.getlist('employer_name[]') if form_data else [])|tojson }},
+        jobTitles: {{ (form_data.getlist('job_title[]') if form_data else [])|tojson }},
+        descriptions: {{ (form_data.getlist('description[]') if form_data else [])|tojson }},
+        startDates: {{ (form_data.getlist('start_date[]') if form_data else [])|tojson }},
+        endDates: {{ (form_data.getlist('end_date[]') if form_data else [])|tojson }},
+    };
+    const submittedRecommendationRows = {
+        firstNames: {{ (form_data.getlist('ref_first_name[]') if form_data else [])|tojson }},
+        lastNames: {{ (form_data.getlist('ref_last_name[]') if form_data else [])|tojson }},
+        emails: {{ (form_data.getlist('ref_email[]') if form_data else [])|tojson }},
+        phones: {{ (form_data.getlist('ref_phone[]') if form_data else [])|tojson }},
+        affiliations: {{ (form_data.getlist('ref_affiliation[]') if form_data else [])|tojson }},
+        titles: {{ (form_data.getlist('ref_title[]') if form_data else [])|tojson }},
+    };
+
+    function changeStep(direction) {
+        const nextStep = currentStep + direction;
+        if (nextStep < 1 || nextStep > totalSteps) return;
+
+        const currentStepEl = document.getElementById(`step-${currentStep}`);
+        const nextStepEl = document.getElementById(`step-${nextStep}`);
+
+        if (direction > 0 && !validateStep(currentStep)) return;
+
+        currentStepEl.classList.remove('active');
+        nextStepEl.classList.add('active');
+
+        document.getElementById(`step-${currentStep}-dot`).classList.remove('active');
+        document.getElementById(`step-${nextStep}-dot`).classList.add('active');
+
+        document.getElementById('step-label').textContent = `Step ${nextStep} of ${totalSteps}`;
+        currentStep = nextStep;
+
+        document.getElementById('prevBtn').style.display = currentStep === 1 ? 'none' : 'inline-block';
+        document.getElementById('nextBtn').style.display = currentStep === totalSteps ? 'none' : 'inline-block';
+        document.getElementById('submitBtn').style.display = currentStep === totalSteps ? 'inline-block' : 'none';
+    }
+
+    function validateStep(step) {
+        const stepEl = document.getElementById(`step-${step}`);
+        if (!stepEl) return true;
+
+        const inputs = stepEl.querySelectorAll('input, select, textarea');
+        let firstInvalid = null;
+
+        inputs.forEach(input => {
+            if (!input.checkValidity()) {
+                if (!firstInvalid) firstInvalid = input;
+            }
+        });
+
+        if (firstInvalid) {
+            firstInvalid.reportValidity();
+            return false;
+        }
+
+        return true;
+    }
+
+    function getErrorEl(el) {
+        let errEl = el.nextElementSibling;
+
+        if (errEl && errEl.classList.contains('error-msg')) {
+            return errEl;
+        }
+
+        errEl = document.createElement('span');
+        errEl.className = 'error-msg';
+        errEl.style.display = 'none';
+        el.insertAdjacentElement('afterend', errEl);
+        return errEl;
+    }
+
+    function showError(el, msg) {
+        const errEl = getErrorEl(el);
+        errEl.textContent = msg;
+        errEl.style.display = 'block';
+    }
+
+    function clearError(el) {
+        const errEl = getErrorEl(el);
+        errEl.textContent = '';
+        errEl.style.display = 'none';
+        el.setCustomValidity('');
+    }
+
+    function setFieldsetValue(fieldset, selector, value) {
+        const field = fieldset.querySelector(selector);
+        if (field && value !== undefined && value !== null) {
+            field.value = value;
+        }
+    }
+
+    const programs = [
+        {%- for prog in programs %}
+        {
+            id: "{{ prog['program_id'] }}",
+            code: "{{ prog['program_code'] }}",
+            name: "{{ prog['program_name'] }}",
+            departmentId: "{{ prog['department_id'] }}"
+        }{{ "," if not loop.last else "" }}
+        {%- endfor %}
+    ];
+
+    function filterPrograms(departmentId) {
+        const select = document.getElementById('program_id');
+        const selectedProgramId = select.dataset.selected || '';
+
+        select.innerHTML = '<option value="">-- SELECT A PROGRAM --</option>';
+
+        if (!departmentId) {
+            select.disabled = true;
+            toggleGRERequirement();
+            return;
+        }
+
+        programs
+            .filter(program => String(program.departmentId) === String(departmentId))
+            .forEach(program => {
+                const option = document.createElement('option');
+                option.value = program.id;
+                option.dataset.programCode = program.code;
+                option.textContent = `${program.code} - ${program.name}`;
+
+                if (String(program.id) === String(selectedProgramId)) {
+                    option.selected = true;
+                }
+
+                select.appendChild(option);
+            });
+
+        select.disabled = false;
+    }
+
+    function getSelectedProgramCode() {
+        const select = document.getElementById('program_id');
+        const selected = select.options[select.selectedIndex];
+        return selected ? selected.dataset.programCode : '';
+    }
+
+    function toggleGRERequirement() {
+        const isPhD = getSelectedProgramCode() === 'PHD';
+        const verbal = document.getElementById('gre-verbal');
+        const quantitative = document.getElementById('gre-quant');
+        const star1 = document.getElementById('gre-req-star');
+        const star2 = document.getElementById('gre-req-star2');
+        const note = document.getElementById('gre-note');
+
+        verbal.required = isPhD;
+        quantitative.required = isPhD;
+        star1.textContent = isPhD ? '*' : '';
+        star2.textContent = isPhD ? '*' : '';
+        note.style.display = isPhD ? 'block' : 'none';
+    }
+
+    let degreeCount = 1;
+    let workCount = 0;
+    let recommendationCount = 0;
+
+    function removeWorkFieldset(btn) {
+        btn.closest('fieldset').remove();
+    }
+
+    function removeDegreeFieldset(btn) {
+        btn.closest('fieldset').remove();
+        degreeCount--;
+    }
+
+    function removeRecommendationFieldset(btn) {
+        btn.closest('fieldset').remove();
+        recommendationCount--;
+    }
+
+    function addWorkExperience(data = {}) {
+        workCount += 1;
+
+        const container = document.getElementById('work-container');
+        const fs = document.createElement('fieldset');
+
+        fs.innerHTML = `
+            <button type="button" class="close-btn" onclick="removeWorkFieldset(this)">✕</button>
+            <legend>Work Experience #${workCount}</legend>
+
+            <label>{{ _('Employer / Organization:') }}</label>
+            <input type="text" name="employer_name[]" maxlength="100">
+            <span class="error-msg"></span>
+
+            <label>{{ _('Job Title:') }}</label>
+            <input type="text" name="job_title[]" maxlength="100">
+            <span class="error-msg"></span>
+
+            <label>{{ _('Description:') }}</label>
+            <textarea name="description[]" rows="3" maxlength="1000"></textarea>
+            <span class="error-msg"></span>
+
+            <label>{{ _('Start Date:') }}</label>
+            <input type="date" name="start_date[]" onchange="validateWorkDates(this)">
+            <span class="error-msg"></span>
+
+            <label>{{ _('End Date:') }}</label>
+            <input type="date" name="end_date[]" onchange="validateWorkDates(this)">
+            <span class="error-msg"></span>
+        `;
+
+        container.appendChild(fs);
+        setFieldsetValue(fs, '[name="employer_name[]"]', data.employer_name || '');
+        setFieldsetValue(fs, '[name="job_title[]"]', data.job_title || '');
+        setFieldsetValue(fs, '[name="description[]"]', data.description || '');
+        setFieldsetValue(fs, '[name="start_date[]"]', data.start_date || '');
+        setFieldsetValue(fs, '[name="end_date[]"]', data.end_date || '');
+    }
+
+    function validateWorkDates(changedEl) {
+        const fs = changedEl.closest('fieldset');
+        const start = fs.querySelector('[name="start_date[]"]');
+        const end = fs.querySelector('[name="end_date[]"]');
+
+        if (start.value && end.value && end.value < start.value) {
+            end.setCustomValidity('{{ _('End date cannot be before start date.') }}');
+        } else {
+            end.setCustomValidity('');
+        }
+    }
+
+    function addRecommendation(data = {}) {
+        if (recommendationCount >= 3) {
+            alert('{{ _('A maximum of 3 letters of recommendation may be added.') }}');
+            return;
+        }
+
+        recommendationCount += 1;
+
+        const container = document.getElementById('recommendations-container');
+        const fs = document.createElement('fieldset');
+
+        fs.innerHTML = `
+            <button type="button" class="close-btn" onclick="removeRecommendationFieldset(this)">✕</button>
+            <legend>{{ _('Letter of Recommendation #') }}${recommendationCount}</legend>
+
+            <label>{{ _('Recommender First Name') }}: <span class="req">*</span></label>
+            <input type="text" name="ref_first_name[]" required maxlength="50">
+            <span class="error-msg"></span>
+
+            <label>{{ _('Recommender Last Name') }}: <span class="req">*</span></label>
+            <input type="text" name="ref_last_name[]" required maxlength="50">
+            <span class="error-msg"></span>
+
+            <label>{{ _('Recommender Email') }}: <span class="req">*</span></label>
+            <input type="email" name="ref_email[]" required maxlength="100">
+            <span class="error-msg"></span>
+
+            <label>{{ _('Recommender Phone') }}:</label>
+            <input type="tel" name="ref_phone[]" maxlength="50">
+            <span class="error-msg"></span>
+
+            <label>{{ _('Recommender Affiliation') }}: <span class="req">*</span></label>
+            <input type="text" name="ref_affiliation[]" required maxlength="100">
+            <span class="error-msg"></span>
+
+            <label>{{ _('Recommender Title') }}: <span class="req">*</span></label>
+            <input type="text" name="ref_title[]" required maxlength="100">
+            <span class="error-msg"></span>
+        `;
+
+        container.appendChild(fs);
+        setFieldsetValue(fs, '[name="ref_first_name[]"]', data.ref_first_name || '');
+        setFieldsetValue(fs, '[name="ref_last_name[]"]', data.ref_last_name || '');
+        setFieldsetValue(fs, '[name="ref_email[]"]', data.ref_email || '');
+        setFieldsetValue(fs, '[name="ref_phone[]"]', data.ref_phone || '');
+        setFieldsetValue(fs, '[name="ref_affiliation[]"]', data.ref_affiliation || '');
+        setFieldsetValue(fs, '[name="ref_title[]"]', data.ref_title || '');
+    }
+
+    function addDegree(data = {}) {
+        if (degreeCount >= 2) {
+            alert('{{ _('A maximum of 2 previous degrees may be entered.') }}');
+            return;
+        }
+
+        degreeCount += 1;
+
+        const container = document.getElementById('degrees-container');
+        const fs = document.createElement('fieldset');
+
+        fs.innerHTML = `
+            <button type="button" class="close-btn" onclick="removeDegreeFieldset(this)">✕</button>
+            <legend>Degree #${degreeCount}</legend>
+
+            <label>{{ _('Degree Type:') }}</label>
+            <select name="degree_type[]">
+                <option value="">{{ _('-- SELECT --') }}</option>
+                <option value="BS">{{ _('Bachelor of Science (BS)') }}</option>
+                <option value="BA">{{ _('Bachelor of Arts (BA)') }}</option>
+                <option value="MS">{{ _('Master of Science (MS)') }}</option>
+            </select>
+
+            <label>{{ _('Year Conferred:') }}</label>
+            <input type="number" name="degree_year[]" min="1950" max="2026" placeholder="{{ _('e.g. 2024') }}">
+            <span class="error-msg"></span>
+
+            <label>{{ _('University Name:') }}</label>
+            <input type="text" name="university_name[]" maxlength="100">
+            <span class="error-msg"></span>
+
+            <label>{{ _('Major:') }}</label>
+            <input type="text" name="major_name[]" maxlength="100">
+            <span class="error-msg"></span>
+
+            <label>{{ _('GPA:') }}</label>
+            <input type="number" name="degree_gpa[]" step="0.01" min="0.00" max="4.00" placeholder="{{ _('0.00 - 4.00') }}">
+            <span class="error-msg"></span>
+        `;
+
+        container.appendChild(fs);
+        setFieldsetValue(fs, '[name="degree_type[]"]', data.degree_type || '');
+        setFieldsetValue(fs, '[name="degree_year[]"]', data.degree_year || '');
+        setFieldsetValue(fs, '[name="university_name[]"]', data.university_name || '');
+        setFieldsetValue(fs, '[name="major_name[]"]', data.major_name || '');
+        setFieldsetValue(fs, '[name="degree_gpa[]"]', data.degree_gpa || '');
+    }
+
+    function hydrateSubmittedRepeatingSections() {
+        const degreeRowCount = Math.max(
+            submittedDegreeRows.degreeTypes.length,
+            submittedDegreeRows.degreeYears.length,
+            submittedDegreeRows.universityNames.length,
+            submittedDegreeRows.majorNames.length,
+            submittedDegreeRows.degreeGpas.length,
+        );
+
+        for (let i = 1; i < degreeRowCount; i += 1) {
+            addDegree({
+                degree_type: submittedDegreeRows.degreeTypes[i] || '',
+                degree_year: submittedDegreeRows.degreeYears[i] || '',
+                university_name: submittedDegreeRows.universityNames[i] || '',
+                major_name: submittedDegreeRows.majorNames[i] || '',
+                degree_gpa: submittedDegreeRows.degreeGpas[i] || '',
+            });
+        }
+
+        const workRowCount = Math.max(
+            submittedWorkRows.employerNames.length,
+            submittedWorkRows.jobTitles.length,
+            submittedWorkRows.descriptions.length,
+            submittedWorkRows.startDates.length,
+            submittedWorkRows.endDates.length,
+        );
+
+        for (let i = 0; i < workRowCount; i += 1) {
+            addWorkExperience({
+                employer_name: submittedWorkRows.employerNames[i] || '',
+                job_title: submittedWorkRows.jobTitles[i] || '',
+                description: submittedWorkRows.descriptions[i] || '',
+                start_date: submittedWorkRows.startDates[i] || '',
+                end_date: submittedWorkRows.endDates[i] || '',
+            });
+        }
+
+        const recommendationRowCount = Math.max(
+            submittedRecommendationRows.firstNames.length,
+            submittedRecommendationRows.lastNames.length,
+            submittedRecommendationRows.emails.length,
+            submittedRecommendationRows.phones.length,
+            submittedRecommendationRows.affiliations.length,
+            submittedRecommendationRows.titles.length,
+        );
+
+        for (let i = 0; i < recommendationRowCount; i += 1) {
+            addRecommendation({
+                ref_first_name: submittedRecommendationRows.firstNames[i] || '',
+                ref_last_name: submittedRecommendationRows.lastNames[i] || '',
+                ref_email: submittedRecommendationRows.emails[i] || '',
+                ref_phone: submittedRecommendationRows.phones[i] || '',
+                ref_affiliation: submittedRecommendationRows.affiliations[i] || '',
+                ref_title: submittedRecommendationRows.titles[i] || '',
+            });
+        }
+    }
+
+    function validateForm() {
+        toggleTranscriptMethod();
+        toggleGRERequirement();
+
+        document.querySelectorAll('#work-container fieldset').forEach(fs => {
+            const start = fs.querySelector('[name="start_date[]"]');
+            const end = fs.querySelector('[name="end_date[]"]');
+
+            if (start && end && start.value && end.value && end.value < start.value) {
+                end.setCustomValidity('{{ _('End date cannot be before start date.') }}');
+            }
+        });
+
+        const form = document.getElementById('appForm');
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return false;
+        }
+        return true;
+    }
+
+    function updateGRETotal() {
+        const verbal = parseInt(document.getElementById('gre-verbal').value, 10);
+        const quantitative = parseInt(document.getElementById('gre-quant').value, 10);
+        const display = document.getElementById('greTotal');
+
+        if (!Number.isNaN(verbal) && !Number.isNaN(quantitative)) {
+            display.value = verbal + quantitative;
+        } else {
+            display.value = '-';
+        }
+    }
+
+    function validatePastDate(el, msg) {
+        if (!el.value) {
+            el.setCustomValidity('');
+            clearError(el);
+            return;
+        }
+
+        const today = new Date().toISOString().split('T')[0];
+
+        if (el.value > today) {
+            el.setCustomValidity(msg);
+            showError(el, msg);
+        } else {
+            el.setCustomValidity('');
+            clearError(el);
+        }
+    }
+
+    function toggleTranscriptMethod() {
+        const method = document.querySelector('[name="transcript_method"]:checked').value;
+        const registrarUrl = document.getElementById('registrar_url');
+
+        document.getElementById('mailed-field').style.display = method === 'MAIL' ? 'block' : 'none';
+        document.getElementById('registrar-field').style.display = method === 'ONLINE' ? 'block' : 'none';
+        registrarUrl.required = method === 'ONLINE';
+    }
+
+    function validateDob(el) {
+        if (!el.value) return;
+
+        const val = new Date(el.value);
+        const today = new Date();
+        const minAge = new Date(today.getFullYear() - 15, today.getMonth(), today.getDate());
+
+        if (val > minAge) {
+            el.setCustomValidity('Applicant must be at least 15 years old.');
+            showError(el, 'Applicant must be at least 15 years old.');
+        } else {
+            el.setCustomValidity('');
+            clearError(el);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const departmentInput = document.getElementById('department_id');
+
+        if (departmentInput && departmentInput.value) {
+            filterPrograms(departmentInput.value);
+            toggleGRERequirement();
+        }
+
+        hydrateSubmittedRepeatingSections();
+        toggleTranscriptMethod();
+        updateGRETotal();
+    });
+
+    document.getElementById('appForm').addEventListener('submit', function (event) {
+        toggleTranscriptMethod();
+        toggleGRERequirement();
+
+        document.querySelectorAll('#work-container fieldset').forEach(fs => {
+            const start = fs.querySelector('[name="start_date[]"]');
+            if (start) {
+                validateWorkDates(start);
+            }
+        });
+        
+        const subjectName = document.querySelector('[name="subject_name"]');
+        const subjectScore = document.querySelector('[name="subject_score"]');
+
+        if ((subjectName.value.trim() && !subjectScore.value.trim()) ||
+            (subjectScore.value.trim() && !subjectName.value.trim())) {
+            event.preventDefault();
+
+            if (!subjectName.value.trim()) {
+                subjectName.setCustomValidity('Provide a GRE subject test name when a subject score is entered.');
+                showError(subjectName, subjectName.validationMessage);
+            }
+
+            if (!subjectScore.value.trim()) {
+                subjectScore.setCustomValidity('Provide a GRE subject test score when a subject test name is entered.');
+                showError(subjectScore, subjectScore.validationMessage);
+            }
+
+            const stepEl = subjectName.closest('.form-step');
+            if (stepEl) {
+                const targetStep = parseInt(stepEl.id.replace('step-', ''), 10);
+                if (targetStep !== currentStep) {
+                    changeStep(targetStep > currentStep ? 1 : -1);
+                }
+            }
+
+            return;
+        } else {
+            subjectName.setCustomValidity('');
+            subjectScore.setCustomValidity('');
+            clearError(subjectName);
+            clearError(subjectScore);
+        }
+
+        const controls = [...this.querySelectorAll('input, select, textarea')];
+        const firstInvalid = controls.find(control => !control.checkValidity());
+
+        if (firstInvalid) {
+            event.preventDefault();
+
+            const stepEl = firstInvalid.closest('.form-step');
+            if (stepEl) {
+                const targetStep = parseInt(stepEl.id.replace('step-', ''), 10);
+
+                if (targetStep !== currentStep) {
+                    document.getElementById(`step-${currentStep}`).classList.remove('active');
+                    document.getElementById(`step-${currentStep}-dot`).classList.remove('active');
+
+                    currentStep = targetStep;
+
+                    document.getElementById(`step-${currentStep}`).classList.add('active');
+                    document.getElementById(`step-${currentStep}-dot`).classList.add('active');
+
+                    document.getElementById('step-label').textContent = `Step ${currentStep} of ${totalSteps}`;
+                    document.getElementById('prevBtn').style.display = currentStep === 1 ? 'none' : 'inline-block';
+                    document.getElementById('nextBtn').style.display = currentStep === totalSteps ? 'none' : 'inline-block';
+                    document.getElementById('submitBtn').style.display = currentStep === totalSteps ? 'inline-block' : 'none';
+                }
+            }
+
+            firstInvalid.reportValidity();
+        }
+    });
+
+    (function initForm() {
+        const dob = document.getElementById('date_of_birth');
+        if (dob) {
+            const today = new Date();
+            const minAge = new Date(today.getFullYear() - 15, today.getMonth(), today.getDate());
+            dob.max = minAge.toISOString().split('T')[0];
+        }
+
+        toggleTranscriptMethod();
+        toggleGRERequirement();
+        addRecommendation();
+    })();
+</script>
+{% endblock %}

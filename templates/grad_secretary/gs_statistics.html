@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Admissions Statistics') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Admissions Statistics') }}</h1>
+    <p>{{ _('Aggregate statistics for graduate admissions, filterable by semester, year, and program.') }}</p>
+</div>
+
+<div class="card">
+    <form method="GET" action="{{ url_for('grad_secretery.apps.gs_admissions_statistics') }}" class="filter-form">
+        <div class="filter-row">
+            <div class="filter-group">
+                <label for="semester">{{ _('Semester:') }}</label>
+                <select id="semester" name="semester">
+                    <option value="">{{ _('All') }}</option>
+                    <option value="Spring" {% if sel_semester == 'Spring' %}selected{% endif %}>{{ _('Spring') }}</option>
+                    <option value="Fall"   {% if sel_semester == 'Fall'   %}selected{% endif %}>{{ _('Fall') }}</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="year">{{ _('Year:') }}</label>
+                <select id="year" name="year">
+                    <option value="">{{ _('All') }}</option>
+                    {% for y in years %}
+                    <option value="{{ y }}" {% if sel_year == y|string %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="program_id">{{ _('Program:') }}</label>
+                <select id="program_id" name="program_id">
+                    <option value="">{{ _('All') }}</option>
+                    {% for prog in programs %}
+                    <option value="{{ prog['program_id'] }}"
+                        {% if sel_program_id == prog['program_id']|string %}selected{% endif %}>
+                        {{ prog['program_code'] }} - {{ prog['degree_level'] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn-primary">{{ _('Filter') }}</button>
+            <a href="{{ url_for('grad_secretery.apps.gs_admissions_statistics') }}" class="btn-secondary">{{ _('Clear') }}</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="stats-grid">
+        <div class="stat-box">
+            <div class="stat-label">{{ _('Total Applicants') }}</div>
+            <div class="stat-value">{{ total_applicants }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">{{ _('Total Admitted') }}</div>
+            <div class="stat-value">{{ total_admitted }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">{{ _('Total Rejected') }}</div>
+            <div class="stat-value">{{ total_rejected }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">{{ _('Avg GRE (Admitted)') }}</div>
+            <div class="stat-value">{{ avg_gre_admitted if avg_gre_admitted is not none else '—' }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">{{ _('Offer Accepted') }}</div>
+            <div class="stat-value">{{ total_accepted }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">{{ _('Matriculated') }}</div>
+            <div class="stat-value">{{ total_matriculated }}</div>
+        </div>
+    </div>
+</div>
+
+<style>
+.filter-form { margin-top: 16px; }
+.filter-row  { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+.filter-group { display: flex; flex-direction: column; gap: 4px; }
+.filter-group label { font-weight: bold; font-size: 0.95rem; }
+.filter-group select { padding: 8px; min-width: 180px; border: 1px solid #ccc; border-radius: 4px; }
+.btn-primary, .btn-secondary { padding: 8px 16px; border-radius: 4px; text-decoration: none;
+    display: inline-block; border: none; cursor: pointer; font-size: 0.95rem; white-space: nowrap; }
+.btn-primary  { background-color: #2563eb; color: white; }
+.btn-primary:hover  { background-color: #1d4ed8; }
+.btn-secondary { background-color: #6b7280; color: white; }
+.btn-secondary:hover { background-color: #5a6370; }
+
+.stats-grid { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 8px; }
+.stat-box   { flex: 1; min-width: 160px; padding: 24px; background: #f1f5f9;
+               border-radius: 8px; text-align: center; }
+.stat-label { font-size: 0.9rem; color: #64748b; margin-bottom: 8px; }
+.stat-value { font-size: 2rem; font-weight: bold; color: #1e40af; }
+</style>
+{% endblock %}

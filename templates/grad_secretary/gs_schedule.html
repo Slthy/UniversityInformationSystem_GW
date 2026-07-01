@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Course Schedule') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Course Schedule') }}</h1>
+    <p>{{ _('All course offerings and their scheduled times.') }}</p>
+</div>
+
+<div class="card">
+    <input type="text" id="scheduleSearch" placeholder="{{ _('Search by course, title, instructor, or semester...') }}" style="margin-bottom: 16px;" oninput="filterSchedule()">
+    <table class="schedule-table">
+        <thead>
+            <tr>
+                <th>{{ _('Course') }}</th>
+                <th>{{ _('Title') }}</th>
+                <th>{{ _('Credits') }}</th>
+                <th>{{ _('Semester') }}</th>
+                <th>{{ _('Day') }}</th>
+                <th>{{ _('Time') }}</th>
+                <th>{{ _('Room') }}</th>
+                <th>{{ _('Capacity') }}</th>
+                <th>{{ _('Instructor') }}</th>
+                <th>{{ _('Actions') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="add-row">
+                <td colspan="10">
+                    <form method="POST" action="{{ url_for('grad_secretery.regs.add_offering') }}" id="add-offering-form" class="schedule-form">
+                        <div class="schedule-form-grid">
+                            <div class="form-group course-group">
+                                <label>{{ _('Course') }}</label>
+                                <select name="course_id" id="course_id" required>
+                                    <option value="">—</option>
+                                    {% for course in available_courses %}
+                                    <option value="{{ course['course_id'] }}">{{ course['department_code'] }} {{ course['course_number'] }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="form-group semester-group">
+                                <label>{{ _('Semester') }}</label>
+                                <div class="inline-fields">
+                                    <select name="term_id" id="term_id" required>
+                                        <option value="">—</option>
+                                        {% for term in available_terms %}
+                                        <option value="{{ term['term_id'] }}">{{ term['term_name'] }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <select name="year" id="year" required>
+                                        <option value="">—</option>
+                                        {% for y in available_years %}
+                                        <option value="{{ y }}">{{ y }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group small-group">
+                                <label>{{ _('Day') }}</label>
+                                <select name="day" id="day" required>
+                                    <option value="">—</option>
+                                    <option value="M">M</option>
+                                    <option value="T">T</option>
+                                    <option value="W">W</option>
+                                    <option value="R">R</option>
+                                    <option value="F">F</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group time-group">
+                                <label>{{ _('Time') }}</label>
+                                <div class="inline-fields">
+                                    <select name="start_time" id="start_time" required>
+                                        <option value="">—</option>
+                                        <option value="09:00">09:00</option>
+                                        <option value="09:30">09:30</option>
+                                        <option value="10:00">10:00</option>
+                                        <option value="10:30">10:30</option>
+                                        <option value="11:00">11:00</option>
+                                        <option value="11:30">11:30</option>
+                                        <option value="12:00">12:00</option>
+                                        <option value="12:30">12:30</option>
+                                        <option value="13:00">13:00</option>
+                                        <option value="13:30">13:30</option>
+                                        <option value="14:00">14:00</option>
+                                        <option value="14:30">14:30</option>
+                                        <option value="15:00">15:00</option>
+                                        <option value="15:30">15:30</option>
+                                        <option value="16:00">16:00</option>
+                                        <option value="16:30">16:30</option>
+                                        <option value="17:00">17:00</option>
+                                        <option value="17:30">17:30</option>
+                                        <option value="18:00">18:00</option>
+                                        <option value="18:30">18:30</option>
+                                        <option value="19:00">19:00</option>
+                                        <option value="19:30">19:30</option>
+                                        <option value="20:00">20:00</option>
+                                        <option value="20:30">20:30</option>
+                                    </select>
+
+                                    <select name="end_time" id="end_time" required>
+                                        <option value="">—</option>
+                                        <option value="09:00">09:00</option>
+                                        <option value="09:30">09:30</option>
+                                        <option value="10:00">10:00</option>
+                                        <option value="10:30">10:30</option>
+                                        <option value="11:00">11:00</option>
+                                        <option value="11:30">11:30</option>
+                                        <option value="12:00">12:00</option>
+                                        <option value="12:30">12:30</option>
+                                        <option value="13:00">13:00</option>
+                                        <option value="13:30">13:30</option>
+                                        <option value="14:00">14:00</option>
+                                        <option value="14:30">14:30</option>
+                                        <option value="15:00">15:00</option>
+                                        <option value="15:30">15:30</option>
+                                        <option value="16:00">16:00</option>
+                                        <option value="16:30">16:30</option>
+                                        <option value="17:00">17:00</option>
+                                        <option value="17:30">17:30</option>
+                                        <option value="18:00">18:00</option>
+                                        <option value="18:30">18:30</option>
+                                        <option value="19:00">19:00</option>
+                                        <option value="19:30">19:30</option>
+                                        <option value="20:00">20:00</option>
+                                        <option value="20:30">20:30</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>{{ _('Room') }}</label>
+                                <input type="text" name="room_code" id="room_code" maxlength="50" placeholder="{{ _('e.g., SCI-101') }}">
+                            </div>
+
+                            <div class="form-group small-group">
+                                <label>{{ _('Capacity') }}</label>
+                                <input type="number" name="capacity" id="capacity" min="1" value="30" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>{{ _('Instructor') }}</label>
+                                <select name="instructor_id" id="instructor_id">
+                                    <option value="">{{ _('TBA') }}</option>
+                                    {% for instructor in available_instructors %}
+                                    <option value="{{ instructor['faculty_id'] }}">{{ instructor['full_name'] }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="primary-btn">{{ _('Add to Schedule') }}</button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+
+            {% for course in courses %}
+            <tr>
+                <td>{{ course['department_code'] }} {{ course['course_number'] }}</td>
+                <td>{{ course['title'] }}</td>
+                <td>{{ course['credit_hours'] }}</td>
+                <td>{{ course['term_name'] }} {{ course['year'] }}</td>
+                <td>{{ course['day_code'] }}</td>
+                <td>{{ course['start_time'] }} - {{ course['end_time'] }}</td>
+                <td>{{ course['room_code'] or _('TBA') }}</td>
+                <td>{{ course['current_enrollment'] }}/{{ course['capacity'] }}{% if not course['is_open'] %} ({{ _('Closed') }}){% endif %}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('grad_secretery.regs.assign_instructor') }}" class="inline-form">
+                        <input type="hidden" name="offering_id" value="{{ course['offering_id'] }}">
+                        <select name="instructor_id" onchange="this.form.submit()">
+                            <option value="">{{ _('TBA') }}</option>
+                            {% for instructor in available_instructors %}
+                            <option value="{{ instructor['faculty_id'] }}" {% if course.get('instructor_id') == instructor['faculty_id'] %}selected{% endif %}>{{ instructor['full_name'] }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                </td>
+                <td>
+                    <form method="POST" action="{{ url_for('grad_secretery.regs.remove_offering') }}" class="inline-form" onsubmit="return confirm('{{ _('Are you sure you want to delete this course offering?') }}');">
+                        <input type="hidden" name="offering_id" value="{{ course['offering_id'] }}">
+                        <button type="submit" style="background-color: red;">{{ _('Delete') }}</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="10">{{ _('No courses found.') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+.schedule-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.schedule-table th,
+.schedule-table td {
+    padding: 10px 8px;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.schedule-table thead th {
+    background: #d9dee7;
+    font-weight: 700;
+}
+
+.add-row td {
+    background: #fafafa;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 14px;
+}
+
+.schedule-form {
+    width: 100%;
+}
+
+.schedule-form-grid {
+    display: grid;
+        grid-template-columns: 1.4fr 1.1fr 0.6fr 1.1fr 1fr 0.7fr 1.3fr auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.inline-fields {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.schedule-form input,
+.schedule-form select {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    box-sizing: border-box;
+}
+
+.semester-group .inline-fields select {
+    max-width: 140px;
+}
+
+.semester-group .inline-fields select:last-child {
+    max-width: 110px;
+}
+
+.time-group .inline-fields select {
+    max-width: 95px;
+}
+
+.instructor-group .inline-fields input[type="text"] {
+    min-width: 120px;
+}
+
+.form-actions {
+    display: flex;
+    align-items: end;
+    height: 100%;
+}
+
+.primary-btn {
+    padding: 9px 14px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    background: #2563eb;
+    color: white;
+}
+
+.primary-btn:hover {
+    opacity: 0.92;
+}
+
+.inline-form {
+    display: inline;
+}
+
+.inline-form select {
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: white;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.inline-form select:hover {
+    border-color: #9ca3af;
+}
+
+@media (max-width: 1200px) {
+    .schedule-form-grid {
+        grid-template-columns: repeat(2, minmax(220px, 1fr));
+    }
+
+    .form-actions {
+        align-items: stretch;
+    }
+}
+</style>
+
+<script>
+function filterSchedule() {
+    const query = document.getElementById('scheduleSearch').value.toLowerCase();
+    const rows = document.querySelectorAll('tbody tr:not(.add-row)');
+    rows.forEach(row => {
+        row.style.display = row.innerText.toLowerCase().includes(query) ? '' : 'none';
+    });
+}
+</script>
+
+{% endblock %}

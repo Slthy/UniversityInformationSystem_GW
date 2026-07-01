@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Edit Application') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Edit Application') }}: {{ application['app_id'] }}</h1>
+    <p>{{ _('Update the applicant record and application details below.') }}</p>
+</div>
+
+<form method="POST">
+    <div class="card">
+        <h2>{{ _('Applicant Information') }}</h2>
+
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
+            <div>
+                <label for="first_name">{{ _('First Name') }}</label>
+                <input type="text" id="first_name" name="first_name" value="{{ application['first_name'] or '' }}" required>
+            </div>
+
+            <div>
+                <label for="middle_name">{{ _('Middle Name') }}</label>
+                <input type="text" id="middle_name" name="middle_name" value="{{ application['middle_name'] or '' }}">
+            </div>
+
+            <div>
+                <label for="last_name">{{ _('Last Name') }}</label>
+                <input type="text" id="last_name" name="last_name" value="{{ application['last_name'] or '' }}" required>
+            </div>
+
+            <div>
+                <label for="email">{{ _('Email') }}</label>
+                <input type="email" id="email" name="email" value="{{ application['email'] or '' }}" required>
+            </div>
+
+            <div>
+                <label for="phone">{{ _('Phone') }}</label>
+                <input type="text" id="phone" name="phone" value="{{ application['phone'] or '' }}">
+            </div>
+
+            <div>
+                <label for="date_of_birth">{{ _('Date of Birth') }}</label>
+                <input type="date" id="date_of_birth" name="date_of_birth" value="{{ application['date_of_birth'] or '' }}">
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>{{ _('Address') }}</h2>
+
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
+            <div style="grid-column: 1 / -1;">
+                <label for="line_one">{{ _('Address Line 1') }}</label>
+                <input type="text" id="line_one" name="line_one" value="{{ application['line_one'] or '' }}" required>
+            </div>
+
+            <div style="grid-column: 1 / -1;">
+                <label for="line_two">{{ _('Address Line 2') }}</label>
+                <input type="text" id="line_two" name="line_two" value="{{ application['line_two'] or '' }}">
+            </div>
+
+            <div>
+                <label for="city">{{ _('City') }}</label>
+                <input type="text" id="city" name="city" value="{{ application['city'] or '' }}" required>
+            </div>
+
+            <div>
+                <label for="state_region">{{ _('State / Region') }}</label>
+                <input type="text" id="state_region" name="state_region" value="{{ application['state_region'] or '' }}">
+            </div>
+
+            <div>
+                <label for="postal_code">{{ _('Postal Code') }}</label>
+                <input type="text" id="postal_code" name="postal_code" value="{{ application['postal_code'] or '' }}" required>
+            </div>
+
+            <div>
+                <label for="country_code">{{ _('Country Code') }}</label>
+                <input type="text" id="country_code" name="country_code" value="{{ application['country_code'] or 'US' }}" required>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>{{ _('Application Details') }}</h2>
+
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
+            <div>
+                <label for="program_id">{{ _('Program') }}</label>
+                <select id="program_id" name="program_id" required>
+                    <option value="">{{ _('Select a program') }}</option>
+                    {% for program in programs %}
+                        <option
+                            value="{{ program['program_id'] }}"
+                            {% if program['program_id'] == application['program_id'] %}selected{% endif %}
+                        >
+                            {{ program['program_code'] }}{% if program['program_name'] %} - {{ program['program_name'] }}{% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="semester">{{ _('Semester') }}</label>
+                <select id="semester" name="semester" required>
+                    <option value="Spring" {% if application['semester'] == 'Spring' %}selected{% endif %}>{{ _('Spring') }}</option>
+                    <option value="Fall" {% if application['semester'] == 'Fall' %}selected{% endif %}>{{ _('Fall') }}</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="app_year">{{ _('Application Year') }}</label>
+                <input type="number" id="app_year" name="app_year" value="{{ application['app_year'] or '' }}" required>
+            </div>
+
+            <div>
+                <label for="workflow_status_code">{{ _('Workflow Status') }}</label>
+                <input
+                    type="text"
+                    id="workflow_status_code"
+                    value="{{ application['workflow_status_code'] }}"
+                    disabled
+                >
+            </div>
+
+            <div style="grid-column: 1 / -1;">
+                <label for="areas_of_interest">{{ _('Areas of Interest') }}</label>
+                <textarea id="areas_of_interest" name="areas_of_interest" rows="3">{{ application['areas_of_interest'] or '' }}</textarea>
+            </div>
+
+            <div style="grid-column: 1 / -1;">
+                <label for="experience_summary">{{ _('Experience Summary') }}</label>
+                <textarea id="experience_summary" name="experience_summary" rows="5">{{ application['experience_summary'] or '' }}</textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>{{ _('GRE Scores') }}</h2>
+
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
+            <div>
+                <label for="verbal">{{ _('GRE Verbal') }}</label>
+                <input type="number" id="verbal" name="verbal" value="{{ gre['verbal'] if gre else '' }}">
+            </div>
+
+            <div>
+                <label for="quantitative">{{ _('GRE Quantitative') }}</label>
+                <input type="number" id="quantitative" name="quantitative" value="{{ gre['quantitative'] if gre else '' }}">
+            </div>
+
+            <div>
+                <label for="subject_name">{{ _('GRE Subject Test Name') }}</label>
+                <input type="text" id="subject_name" name="subject_name" value="{{ gre['subject_name'] if gre else '' }}">
+            </div>
+
+            <div>
+                <label for="subject_score">{{ _('GRE Subject Score') }}</label>
+                <input type="number" id="subject_score" name="subject_score" value="{{ gre['subject_score'] if gre else '' }}">
+            </div>
+
+            <div>
+                <label for="gre_exam_date">{{ _('GRE Exam Date') }}</label>
+                <input type="date" id="gre_exam_date" name="gre_exam_date" value="{{ gre['exam_date'] if gre and gre['exam_date'] else '' }}">
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>{{ _('TOEFL Scores') }}</h2>
+
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
+            <div>
+                <label for="toefl_score">{{ _('TOEFL Total Score') }}</label>
+                <input type="number" id="toefl_score" name="toefl_score" value="{{ toefl['total_score'] if toefl else '' }}">
+            </div>
+
+            <div>
+                <label for="toefl_exam_date">{{ _('TOEFL Exam Date') }}</label>
+                <input type="date" id="toefl_exam_date" name="toefl_exam_date" value="{{ toefl['exam_date'] if toefl and toefl['exam_date'] else '' }}">
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>{{ _('Previous Degrees') }}</h2>
+        <p>{{ _('You can edit existing previous degree records here. Adding or removing degrees is not supported from this screen yet.') }}</p>
+    
+        {% if previous_degrees %}
+            {% for degree in previous_degrees %}
+                <fieldset style="margin-bottom: 18px; padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
+                    <legend>{{ _('Degree') }} #{{ degree['degree_order'] }}</legend>
+    
+                    <input type="hidden" name="degree_id[]" value="{{ degree['degree_id'] }}">
+    
+                    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
+                        <div>
+                            <label for="degree_type_{{ loop.index }}">{{ _('Degree Type') }}</label>
+                            <select id="degree_type_{{ loop.index }}" name="degree_type[]" required>
+                                <option value="">{{ _('Select degree type') }}</option>
+                                <option value="BS" {% if degree['degree_type'] == 'BS' %}selected{% endif %}>BS</option>
+                                <option value="BA" {% if degree['degree_type'] == 'BA' %}selected{% endif %}>BA</option>
+                                <option value="MS" {% if degree['degree_type'] == 'MS' %}selected{% endif %}>MS</option>
+                            </select>
+                        </div>
+    
+                        <div>
+                            <label for="degree_year_{{ loop.index }}">{{ _('Degree Year') }}</label>
+                            <input
+                                type="number"
+                                id="degree_year_{{ loop.index }}"
+                                name="degree_year[]"
+                                value="{{ degree['degree_year'] or '' }}"
+                                required
+                            >
+                        </div>
+    
+                        <div>
+                            <label for="university_name_{{ loop.index }}">{{ _('University Name') }}</label>
+                            <input
+                                type="text"
+                                id="university_name_{{ loop.index }}"
+                                name="university_name[]"
+                                value="{{ degree['university_name'] or '' }}"
+                                required
+                            >
+                        </div>
+    
+                        <div>
+                            <label for="major_name_{{ loop.index }}">{{ _('Major') }}</label>
+                            <input
+                                type="text"
+                                id="major_name_{{ loop.index }}"
+                                name="major_name[]"
+                                value="{{ degree['major_name'] or '' }}"
+                                required
+                            >
+                        </div>
+    
+                        <div>
+                            <label for="degree_gpa_{{ loop.index }}">{{ _('GPA') }}</label>
+                            <input
+                                type="number"
+                                id="degree_gpa_{{ loop.index }}"
+                                name="degree_gpa[]"
+                                value="{{ degree['degree_gpa'] if degree['degree_gpa'] is not none else '' }}"
+                                min="0"
+                                max="4"
+                                step="0.01"
+                            >
+                        </div>
+    
+                        <div>
+                            <label>{{ _('Degree Order') }}</label>
+                            <input type="text" value="{{ degree['degree_order'] }}" disabled>
+                        </div>
+                    </div>
+                </fieldset>
+            {% endfor %}
+        {% else %}
+            <p>{{ _('No previous degree records were found for this application.') }}</p>
+        {% endif %}
+    </div>
+    
+    <div class="card">
+        <h2>{{ _('Recommenders') }}</h2>
+        <p>{{ _('You can edit recommender contact information here. Recommendation status and submitted letters are not changed by this form.') }}</p>
+    
+        {% for reference in references %}
+            <fieldset style="margin-bottom: 18px; padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
+                <legend>{{ _('Recommender') }} #{{ reference['slot_no'] }}</legend>
+    
+                <input type="hidden" name="reference_id[]" value="{{ reference['reference_id'] }}">
+    
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
+                    <div>
+                        <label for="ref_first_name_{{ loop.index }}">{{ _('First Name') }}</label>
+                        <input
+                            type="text"
+                            id="ref_first_name_{{ loop.index }}"
+                            name="ref_first_name[]"
+                            value="{{ reference['ref_first_name'] or '' }}"
+                            required
+                        >
+                    </div>
+    
+                    <div>
+                        <label for="ref_last_name_{{ loop.index }}">{{ _('Last Name') }}</label>
+                        <input
+                            type="text"
+                            id="ref_last_name_{{ loop.index }}"
+                            name="ref_last_name[]"
+                            value="{{ reference['ref_last_name'] or '' }}"
+                            required
+                        >
+                    </div>
+    
+                    <div>
+                        <label for="ref_email_{{ loop.index }}">{{ _('Email') }}</label>
+                        <input
+                            type="email"
+                            id="ref_email_{{ loop.index }}"
+                            name="ref_email[]"
+                            value="{{ reference['ref_email'] or '' }}"
+                            required
+                        >
+                    </div>
+    
+                    <div>
+                        <label for="ref_phone_{{ loop.index }}">{{ _('Phone') }}</label>
+                        <input
+                            type="text"
+                            id="ref_phone_{{ loop.index }}"
+                            name="ref_phone[]"
+                            value="{{ reference['ref_phone'] or '' }}"
+                        >
+                    </div>
+    
+                    <div>
+                        <label for="ref_affiliation_{{ loop.index }}">{{ _('Affiliation') }}</label>
+                        <input
+                            type="text"
+                            id="ref_affiliation_{{ loop.index }}"
+                            name="ref_affiliation[]"
+                            value="{{ reference['ref_affiliation'] or '' }}"
+                            required
+                        >
+                    </div>
+    
+                    <div>
+                        <label for="ref_title_{{ loop.index }}">{{ _('Title') }}</label>
+                        <input
+                            type="text"
+                            id="ref_title_{{ loop.index }}"
+                            name="ref_title[]"
+                            value="{{ reference['ref_title'] or '' }}"
+                            required
+                        >
+                    </div>
+    
+                    <div style="grid-column: 1 / -1; color: #666;">
+                        {{ _('Current Status:') }} {{ reference['status_code'] }}
+                    </div>
+                </div>
+            </fieldset>
+        {% endfor %}
+    </div>
+    
+    <div class="card">
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <button type="submit">{{ _('Save Changes') }}</button>
+            <a href="{{ url_for('cac.apps.view_application', app_id=application['app_id']) }}">
+                {{ _('Cancel') }}
+            </a>
+        </div>
+    </div>
+</form>
+{% endblock %}

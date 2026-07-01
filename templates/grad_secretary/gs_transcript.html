@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Student Transcript') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Transcript') }}: {{ student['first_name'] }} {{ student['last_name'] }}</h1>
+    
+    <div>
+        <p><strong>{{ _('UID:') }}</strong> {{ student['user_id'] }}</p>
+        <p><strong>{{ _('Program:') }}</strong> {{ student['program_name'] }} ({{ student['degree_level'] }})</p>
+        <p><strong>{{ _('GPA:') }}</strong> {{ gpa }}</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>{{ _('Course') }}</th>
+                <th>{{ _('Title') }}</th>
+                <th>{{ _('Semester') }}</th>
+                <th>{{ _('Grade') }}</th>
+                <th>{{ _('Credits') }}</th>
+                <th>{{ _('Override Grade') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for course in courses %}
+            <tr>
+                <td>{{ course['department_code'] }} {{ course['course_number'] }}</td>
+                <td>{{ course['title'] }}</td>
+                <td>{{ course['term_name'] }} {{ course['year'] }}</td>
+                <td>{{ course['grade_code'] }}</td>
+                <td>{{ course['credit_hours'] }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('grad_secretery.ads.submit_override', enroll_id=course['enrollment_id']) }}" style="display: flex; gap: 4px;">
+                        <select name="grade" required style="padding: 4px; font-size: 0.9em;">
+                            <option value="">-</option>
+                            {% for g in ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'F', 'IP'] %}
+                            <option value="{{ g }}" {% if course['grade_code'] == g %}selected{% endif %}>{{ g }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" style="padding: 4px 8px; font-size: 0.9em;">{{ _('Override') }}</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6">{{ _('No courses found.') }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

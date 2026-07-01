@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Review Application') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Review Application') }}</h1>
+    <p>
+        {{ _("Evaluate the applicant's materials, assess recommendation letters, and submit your review.") }}
+    </p>
+</div>
+
+<div class="card">
+    <h2>{{ _('Applicant Summary') }}</h2>
+
+    <p>
+        <strong>{{ _('Name:') }}</strong>
+        {{ application['last_name'] }}, {{ application['first_name'] }}
+        {% if application['middle_name'] %}
+            {{ application['middle_name'] }}
+        {% endif %}
+    </p>
+
+    <p><strong>{{ _('Application ID:') }}</strong> {{ application['app_id'] }}</p>
+    <p><strong>{{ _('Email:') }}</strong> {{ application['email'] }}</p>
+    <p><strong>{{ _('Phone:') }}</strong> {{ application['phone'] or _('N/A') }}</p>
+    <p><strong>{{ _('Semester and Year:') }}</strong> {{ application['semester'] }} {{ application['app_year'] }}</p>
+    <p>
+        <strong>{{ _('Program:') }}</strong>
+        {{ application['program_code'] }}
+        {% if application['program_name'] %}
+            - {{ application['program_name'] }}
+        {% endif %}
+    </p>
+    <p><strong>{{ _('Status:') }}</strong> {{ application['workflow_status_code']|replace('_', ' ')|title }}</p>
+    <p><strong>{{ _('Areas of Interest:') }}</strong> {{ application['areas_of_interest'] or _('N/A') }}</p>
+    <p><strong>{{ _('Experience Summary:') }}</strong> {{ application['experience_summary'] or _('N/A') }}</p>
+</div>
+
+<div class="card">
+    <h2>{{ _('GRE Scores') }}</h2>
+
+    <p>
+        <strong>{{ _('General GRE') }}</strong><br>
+        {{ _('Verbal:') }} {{ gre['verbal'] if gre else _('N/A') }}<br>
+        {{ _('Quantitative:') }} {{ gre['quantitative'] if gre else _('N/A') }}<br>
+        {{ _('Total:') }} {{ gre['total'] if gre and gre['total'] else _('N/A') }}<br>
+        {{ _('Exam Date:') }} {{ gre['exam_date'] if gre and gre['exam_date'] else _('N/A') }}
+    </p>
+
+    <p>
+        <strong>{{ _('GRE Subject') }}</strong><br>
+        {{ _('Score:') }} {{ gre['subject_score'] if gre and gre['subject_score'] else _('N/A') }}<br>
+        {{ _('Subject:') }} {{ gre['subject_name'] if gre and gre['subject_name'] else _('N/A') }}
+    </p>
+    
+    <p>
+        <strong>{{ _('TOEFL') }}</strong><br>
+        {{ _('Score:') }} {{ toefl['total_score'] if toefl and toefl['total_score'] else _('N/A') }}<br>
+        {{ _('Exam Date:') }} {{ toefl['exam_date'] if toefl and toefl['exam_date'] else _('N/A') }}
+    </p>
+</div>
+
+<div class="card">
+    <h2>{{ _('Prior Degrees') }}</h2>
+
+    {% if degrees %}
+        <ul>
+            {% for degree in degrees %}
+                <li>
+                    {{ _('Degree:') }} {{ degree['degree_type'] }} |
+                    {{ _('GPA:') }} {{ degree['degree_gpa'] or _('N/A') }} |
+                    {{ _('Major:') }} {{ degree['major_name'] }} |
+                    {{ _('Year:') }} {{ degree['degree_year'] }} |
+                    {{ _('University:') }} {{ degree['university_name'] }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>{{ _('No prior degree information found.') }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>{{ _('Work Experience') }}</h2>
+
+    {% if work_experience %}
+        <ul>
+            {% for work in work_experience %}
+                <li>
+                    {% if work['job_title'] %}<strong>{{ work['job_title'] }}</strong>{% endif %}
+                    {% if work['employer_name'] %} {{ _('at') }} {{ work['employer_name'] }}{% endif %}
+                    {% if work['description'] %} - {{ work['description'] }}{% endif %}
+                    {% if work['start_date'] or work['end_date'] %}
+                        ({{ work['start_date'] or _('N/A') }} {{ _('to') }} {{ work['end_date'] or _('Present') }})
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>{{ _('No work experience listed.') }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <form method="POST">
+        <h2>{{ _('Recommendation Letters') }}</h2>
+
+        {% if references %}
+            <ol>
+                {% for rec in references %}
+                    <li>
+                        <p>
+                            <strong>{{ _('From:') }}</strong>
+                            {{ rec['ref_first_name'] }} {{ rec['ref_last_name'] }}
+                            ({{ rec['ref_affiliation'] or _('N/A') }})
+                        </p>
+                        <p><strong>{{ _('Email:') }}</strong> {{ rec['ref_email'] }}</p>
+                        <p><strong>{{ _('Title:') }}</strong> {{ rec['ref_title'] or _('N/A') }}</p>
+                        <p><strong>{{ _('Status:') }}</strong> {{ rec['status_code'] }}</p>
+                        <p><strong>{{ _('Submitted:') }}</strong> {{ rec['submitted_at'] or _('Not submitted') }}</p>
+
+                        <p><strong>{{ _('Letter:') }}</strong></p>
+                        <p>{{ rec['letter_text'] or _('No letter text submitted.') }}</p>
+
+                        <p>
+                            <label for="letter_rating_{{ rec['reference_id'] }}">{{ _('Rating:') }}</label>
+                            <select name="letter_rating_{{ rec['reference_id'] }}" id="letter_rating_{{ rec['reference_id'] }}">
+                                <option value="">{{ _('Select Rating') }}</option>
+                                <option value="1" {% if rec['letter_rating']|string == '1' %}selected{% endif %}>1</option>
+                                <option value="2" {% if rec['letter_rating']|string == '2' %}selected{% endif %}>2</option>
+                                <option value="3" {% if rec['letter_rating']|string == '3' %}selected{% endif %}>3</option>
+                                <option value="4" {% if rec['letter_rating']|string == '4' %}selected{% endif %}>4</option>
+                                <option value="5" {% if rec['letter_rating']|string == '5' %}selected{% endif %}>5</option>
+                            </select>
+                        </p>
+
+                        <p>
+                            <label for="is_generic_{{ rec['reference_id'] }}">{{ _('Generic:') }}</label>
+                            <select name="is_generic_{{ rec['reference_id'] }}" id="is_generic_{{ rec['reference_id'] }}">
+                                <option value="">{{ _('Select') }}</option>
+                                <option value="Y" {% if rec['is_generic'] == 1 or rec['is_generic'] == true %}selected{% endif %}>Y</option>
+                                <option value="N" {% if rec['is_generic'] == 0 or rec['is_generic'] == false %}selected{% endif %}>N</option>
+                            </select>
+                        </p>
+
+                        <p>
+                            <label for="is_credible_{{ rec['reference_id'] }}">{{ _('Credible:') }}</label>
+                            <select name="is_credible_{{ rec['reference_id'] }}" id="is_credible_{{ rec['reference_id'] }}">
+                                <option value="">{{ _('Select') }}</option>
+                                <option value="Y" {% if rec['is_credible'] == 1 or rec['is_credible'] == true %}selected{% endif %}>Y</option>
+                                <option value="N" {% if rec['is_credible'] == 0 or rec['is_credible'] == false %}selected{% endif %}>N</option>
+                            </select>
+                        </p>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% else %}
+            <p>{{ _('No recommendation letters found.') }}</p>
+        {% endif %}
+
+        <h2>{{ _('Committee Review') }}</h2>
+
+        <p>
+            <label for="recommendation_code"><strong>{{ _('Recommendation:') }}</strong></label><br>
+            <select name="recommendation_code" id="recommendation_code" required>
+                <option value="">{{ _('Select Recommendation') }}</option>
+                <option value="REJECT" {% if review and review['recommendation_code'] == 'REJECT' %}selected{% endif %}>{{ _('Reject') }}</option>
+                <option value="BORDERLINE" {% if review and review['recommendation_code'] == 'BORDERLINE' %}selected{% endif %}>{{ _('Borderline Admit') }}</option>
+                <option value="ADMIT_NO_AID" {% if review and review['recommendation_code'] == 'ADMIT_NO_AID' %}selected{% endif %}>{{ _('Admit without Aid') }}</option>
+                <option value="ADMIT_WITH_AID" {% if review and review['recommendation_code'] == 'ADMIT_WITH_AID' %}selected{% endif %}>{{ _('Admit with Aid') }}</option>
+            </select>
+        </p>
+
+        <p>
+            <label for="deficiency_courses"><strong>{{ _('Deficiency Courses if Any:') }}</strong></label><br>
+            <textarea name="deficiency_courses" id="deficiency_courses" rows="2" cols="60">{{ review['deficiency_courses'] if review else '' }}</textarea>
+        </p>
+
+        <p>
+            <label for="reject_reason_code">{{ _('Reason for Reject:') }}</label><br>
+            <select name="reject_reason_code" id="reject_reason_code">
+                <option value="">{{ _('Select Reason') }}</option>
+                <option value="A" {% if review and review['reject_reason_code'] == 'A' %}selected{% endif %}>{{ _('A - Incomplete Record') }}</option>
+                <option value="B" {% if review and review['reject_reason_code'] == 'B' %}selected{% endif %}>{{ _('B - Does not meet minimum requirements') }}</option>
+                <option value="C" {% if review and review['reject_reason_code'] == 'C' %}selected{% endif %}>{{ _('C - Problems with Letters') }}</option>
+                <option value="D" {% if review and review['reject_reason_code'] == 'D' %}selected{% endif %}>{{ _('D - Not competitive') }}</option>
+                <option value="E" {% if review and review['reject_reason_code'] == 'E' %}selected{% endif %}>{{ _('E - Other reasons') }}</option>
+            </select>
+        </p>
+        <p><small>{{ _('Reject reason is required if the recommendation is Reject.') }}</small></p>
+
+        <p>
+            <label for="comments"><strong>{{ _('Reviewer Comments:') }}</strong></label><br>
+            <textarea name="comments" id="comments" rows="4" cols="60">{{ review['comments'] if review else '' }}</textarea>
+        </p>
+
+        <p>
+            <label for="recommended_advisor_id"><strong>{{ _('Recommended Advisor:') }}</strong></label><br>
+            <select name="recommended_advisor_id" id="recommended_advisor_id">
+                <option value="">{{ _('Select Advisor') }}</option>
+                {% for advisor in advisors %}
+                    <option value="{{ advisor['faculty_id'] }}" {% if review and review['recommended_advisor_id'] == advisor['faculty_id'] %}selected{% endif %}>
+                        {{ advisor['first_name'] }} {{ advisor['last_name'] }} ({{ advisor['department_code'] }})
+                    </option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <p>
+            <button type="submit">{{ _('Submit Review') }}</button>
+        </p>
+    </form>
+</div>
+
+<div class="card">
+    <p><a href="{{ url_for('reviewer.apps.assigned_reviews') }}">{{ _('Back to Assigned Reviews') }}</a></p>
+    <p><a href="{{ url_for('reviewer.apps.recommendation_list') }}">{{ _('View Application References') }}</a></p>
+</div>
+{% endblock %}

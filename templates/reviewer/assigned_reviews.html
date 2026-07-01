@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Application Reviews') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Application Reviews') }}</h1>
+    <p>
+        {{ _('Review applications assigned to you and track reviews you have already submitted.') }}
+    </p>
+</div>
+
+<div class="dashboard-grid">
+    <div class="dashboard-box">
+        <h2>{{ _('Assigned') }}</h2>
+        <p>{{ assigned_apps|length }} {{ _('application(s) waiting for review.') }}</p>
+    </div>
+
+    <a class="dashboard-box" href="{{ url_for('reviewer.apps.recommendation_list') }}">
+        <h2>{{ _('Recommendations') }}</h2>
+        <p>{{ _('View recommendation letters connected to assigned applications.') }}</p>
+    </a>
+
+    <div class="dashboard-box">
+        <h2>{{ _('Completed') }}</h2>
+        <p>{{ completed_apps|length }} {{ _('review(s) already submitted.') }}</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>{{ _('Assigned Reviews') }}</h2>
+
+    {% if assigned_apps %}
+        <table border="1" cellpadding="8">
+            <tr>
+                <th>{{ _('Application ID') }}</th>
+                <th>{{ _('Applicant') }}</th>
+                <th>{{ _('Email') }}</th>
+                <th>{{ _('Program') }}</th>
+                <th>{{ _('Term') }}</th>
+                <th>{{ _('Status') }}</th>
+                <th>{{ _('Assigned At') }}</th>
+                <th>{{ _('Action') }}</th>
+            </tr>
+
+            {% for app in assigned_apps %}
+                <tr>
+                    <td>{{ app['app_id'] }}</td>
+                    <td>{{ app['first_name'] }} {{ app['last_name'] }}</td>
+                    <td>{{ app['email'] }}</td>
+                    <td>
+                        {{ app['program_code'] }}
+                        {% if app['program_name'] %}
+                            - {{ app['program_name'] }}
+                        {% endif %}
+                    </td>
+                    <td>{{ app['semester'] }} {{ app['app_year'] }}</td>
+                    <td>{{ app['workflow_status_code']|replace('_', ' ')|title }}</td>
+                    <td>{{ app['assigned_at'] }}</td>
+                    <td>
+                        <a href="{{ url_for('reviewer.apps.review_application', app_id=app['app_id']) }}">
+                            {{ _('Open Review') }}
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>{{ _('No applications are currently assigned to you for review.') }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>{{ _('Completed Reviews') }}</h2>
+
+    {% if completed_apps %}
+        <table border="1" cellpadding="8">
+            <tr>
+                <th>{{ _('Application ID') }}</th>
+                <th>{{ _('Applicant') }}</th>
+                <th>{{ _('Email') }}</th>
+                <th>{{ _('Program') }}</th>
+                <th>{{ _('Term') }}</th>
+                <th>{{ _('Recommendation') }}</th>
+                <th>{{ _('Submitted At') }}</th>
+            </tr>
+
+            {% for app in completed_apps %}
+                <tr>
+                    <td>{{ app['app_id'] }}</td>
+                    <td>{{ app['first_name'] }} {{ app['last_name'] }}</td>
+                    <td>{{ app['email'] }}</td>
+                    <td>
+                        {{ app['program_code'] }}
+                        {% if app['program_name'] %}
+                            - {{ app['program_name'] }}
+                        {% endif %}
+                    </td>
+                    <td>{{ app['semester'] }} {{ app['app_year'] }}</td>
+                    <td>{{ app['recommendation_code'] or _('Submitted') }}</td>
+                    <td>{{ app['review_submitted_at'] }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>{{ _('You have not submitted any reviews yet.') }}</p>
+    {% endif %}
+</div>
+{% endblock %}

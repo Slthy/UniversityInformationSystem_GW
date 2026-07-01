@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block title %}{{ _('View Users') }}{% endblock %}
+
+{% block content %}
+<style>
+    .user-filters {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(160px, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .filter-actions {
+        display: flex;
+        align-items: end;
+        gap: 8px;
+    }
+
+    .action-btn {
+        width: auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 16px;
+        border-radius: 8px;
+        border: none;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1;
+        text-decoration: none;
+        white-space: nowrap;
+        color: white;
+    }
+
+    .action-btn.btn-secondary {
+        background: #475569;
+    }
+
+    .action-btn.btn-danger {
+        background: #dc2626;
+    }
+
+    .action-btn.btn-secondary:hover {
+        background: #334155;
+    }
+
+    .action-btn.btn-danger:hover {
+        background: #b91c1c;
+    }
+
+    .action-btn:visited,
+    .action-btn:focus,
+    .action-btn:active {
+        color: white;
+    }
+
+    .user-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .user-table-wrap table {
+        min-width: 980px;
+    }
+
+    .action-cell {
+        display: flex;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .action-cell form {
+        display: block;
+    }
+
+    .action-cell button {
+        margin: 0;
+    }
+
+    @media (max-width: 1024px) {
+        .user-filters {
+            grid-template-columns: repeat(2, minmax(180px, 1fr));
+        }
+    }
+
+    @media (max-width: 640px) {
+        .user-filters {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+<div class="card">
+    <h1>{{ _('All Users') }}</h1>
+    <p>{{ _('Generate role-scoped user reports and search across applicant/student records.') }}</p>
+    <form method="GET" class="user-filters">
+        <div>
+            <label>{{ _('First Name') }}</label>
+            <input type="text" name="first_name" value="{{ selected.first_name }}" placeholder="{{ _('Enter first name') }}">
+        </div>
+        <div>
+            <label>{{ _('Last Name') }}</label>
+            <input type="text" name="last_name" value="{{ selected.last_name }}" placeholder="{{ _('Enter last name') }}">
+        </div>
+        <div>
+            <label>{{ _('Student Number') }}</label>
+            <input type="text" name="student_number" value="{{ selected.student_number }}" placeholder="{{ _('Enter student number') }}">
+        </div>
+        <div>
+            <label>{{ _('Role') }}</label>
+            <select name="role_name">
+                <option value="">{{ _('Any role') }}</option>
+                {% for role in roles %}
+                <option value="{{ role['role_name'] }}" {% if selected.role_name == role['role_name'] %}selected{% endif %}>{{ role['role_name'] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label>{{ _('Program') }}</label>
+            <select name="program_id">
+                <option value="">{{ _('Any program') }}</option>
+                {% for program in programs %}
+                <option value="{{ program['program_id'] }}" {% if selected.program_id|string == program['program_id']|string %}selected{% endif %}>
+                    {{ program['program_code'] }} - {{ program['program_name'] }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label>{{ _('Semester') }}</label>
+            <select name="semester">
+                <option value="">{{ _('Any semester') }}</option>
+                <option value="Spring" {% if selected.semester == 'Spring' %}selected{% endif %}>{{ _('Spring') }}</option>
+                <option value="Fall" {% if selected.semester == 'Fall' %}selected{% endif %}>{{ _('Fall') }}</option>
+            </select>
+        </div>
+        <div>
+            <label>{{ _('Year') }}</label>
+            <select name="year">
+                <option value="">{{ _('Any year') }}</option>
+                {% for y in range(2023, 2031) %}
+                <option value="{{ y }}" {% if selected.year|string == y|string %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label>{{ _('Report Type') }}</label>
+            <select name="population">
+                <option value="all" {% if selected.population == 'all' %}selected{% endif %}>{{ _('All users') }}</option>
+                <option value="graduate_applicants" {% if selected.population == 'graduate_applicants' %}selected{% endif %}>{{ _('Graduate applicants') }}</option>
+                <option value="admitted_students" {% if selected.population == 'admitted_students' %}selected{% endif %}>{{ _('Admitted students') }}</option>
+                <option value="graduating_students" {% if selected.population == 'graduating_students' %}selected{% endif %}>{{ _('Graduating students') }}</option>
+                <option value="alumni" {% if selected.population == 'alumni' %}selected{% endif %}>{{ _('Alumni') }}</option>
+                <option value="current_students" {% if selected.population == 'current_students' %}selected{% endif %}>{{ _('Current students') }}</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="action-btn">{{ _('Apply Filters') }}</button>
+            <a href="{{ url_for('system_admin.view_users') }}" class="btn-secondary action-btn">{{ _('Reset') }}</a>
+        </div>
+    </form>
+
+    <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:12px;">
+        <span class="badge bg-info">{{ _('Rows') }}: {{ report_stats.total_rows or 0 }}</span>
+        <span class="badge bg-info">{{ _('Applicants') }}: {{ report_stats.total_applicants or 0 }}</span>
+        <span class="badge bg-info">{{ _('Admitted') }}: {{ report_stats.total_admitted or 0 }}</span>
+        <span class="badge bg-info">{{ _('Rejected') }}: {{ report_stats.total_rejected or 0 }}</span>
+        <span class="badge bg-info">{{ _('Avg GRE') }}: {{ report_stats.average_gre if report_stats.average_gre is not none else _('N/A') }}</span>
+    </div>
+
+    <div class="user-table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ _('ID') }}</th>
+                    <th>{{ _('Student #') }}</th>
+                    <th>{{ _('First Name') }}</th>
+                    <th>{{ _('Last Name') }}</th>
+                    <th>{{ _('Email') }}</th>
+                    <th>{{ _('Program') }}</th>
+                    <th>{{ _('Semester/Year') }}</th>
+                    <th>{{ _('Role') }}</th>
+                    {% if can_manage %}
+                    <th>{{ _('Action') }}</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user['user_id'] }}</td>
+                    <td>{{ user['student_id'] or '—' }}</td>
+                    <td>{{ user['first_name'] }}</td>
+                    <td>{{ user['last_name'] }}</td>
+                    <td>{{ user['email'] }}</td>
+                    <td>{{ user['program_code'] or '—' }}</td>
+                    <td>{{ user['semester'] ~ ' ' ~ user['app_year'] if user['semester'] and user['app_year'] else '—' }}</td>
+                    <td>
+                        {% if user['roles'] %}
+                            {% set role_list = user['roles'].split(', ') %}
+                            {% for role in role_list %}
+                                <span class="badge bg-info">{{ role }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">{{ _('No roles assigned') }}</span>
+                        {% endif %}
+                    </td>
+                    {% if can_manage %}
+                    <td class="action-cell">
+                        <a href="{{ url_for('system_admin.edit_user', uid=user['user_id']) }}" class="btn-secondary action-btn">
+                            {{ _('Edit') }}
+                        </a>
+                        <form method="POST" action="{{ url_for('system_admin.delete_user') }}">
+                            <input type="hidden" name="user_id" value="{{ user['user_id'] }}">
+                            <button type="submit" class="btn-danger action-btn">{{ _('Delete') }}</button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="{{ 9 if can_manage else 8 }}" style="text-align:center;">{{ _('No users match the selected filters.') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

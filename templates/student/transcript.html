@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Transcript') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Academic Transcript') }}</h1>
+    <p>{{ _('View completed courses, grades, and earned credits.') }}</p>
+    {% if session.get('role') == 'ALUMNI' and graduation_info %}
+    <p><strong>{{ _('Graduation Term:') }}</strong> {{ graduation_info['term_name'] }} {{ graduation_info['graduation_year'] }}</p>
+    {% endif %}
+    <a href="{{ url_for('student.ads.download_transcript') }}" class="btn btn-primary">{{ _('Download Transcript') }}</a>
+
+    <table>
+        <thead>
+            <tr>
+                <th>{{ _('Course') }}</th>
+                <th>{{ _('Title') }}</th>
+                <th>{{ _('Semester') }}</th>
+                <th>{{ _('Grade') }}</th>
+                <th>{{ _('Credits') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for course in all_courses %}
+            <tr>
+                <td>{{ course['department_code'] }} {{ course['course_number'] }}</td>
+                <td>{{ course['title'] }}</td>
+                <td>{{ course['term_name'] }} {{ course['year'] }}</td>
+                <td>{{ course['grade_code'] }}</td>
+                <td>{{ course['credit_hours'] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">{{ _('No courses found.') }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>{{ _('Transcript Summary') }}</h2>
+    <table>
+        <tbody>
+            <tr>
+                <th>{{ _('Total Credits Earned') }}</th>
+                <td>{{ total_credits }}</td>
+            </tr>
+            <tr>
+                <th>{{ _('Current GPA') }}</th>
+                <td>{{ gpa }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Open Student Chats') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Open Student Chats') }}</h1>
+    {% if threads %}
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ _('Thread') }}</th>
+                    <th>{{ _('Student') }}</th>
+                    <th>{{ _('Status') }}</th>
+                    <th>{{ _('Last Message') }}</th>
+                    <th>{{ _('Action') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for thread in threads %}
+                    <tr style="background: {% if thread.is_answered %}#dcfce7{% else %}#fee2e2{% endif %};">
+                        <td>#{{ thread.thread_id }}</td>
+                        <td>{{ thread.student_name }} ({{ _('user') }} {{ thread.student_user_id }})</td>
+                        <td>
+                            {% if thread.is_answered %}
+                                {{ _('Answered by %(staff)s', staff=thread.answered_by_username or _('staff')) }}
+                            {% else %}
+                                {{ _('Unanswered') }}
+                            {% endif %}
+                        </td>
+                        <td>{{ thread.last_message or '-' }}</td>
+                        <td><a href="{{ url_for('support_chat_thread', thread_id=thread.thread_id) }}">{{ _('Open') }}</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>{{ _('No chat threads yet.') }}</p>
+    {% endif %}
+</div>
+{% endblock %}

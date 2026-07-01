@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Form 1 Review') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Form 1 Review') }} - {{ form1['first_name'] }} {{ form1['last_name'] }}</h1>
+    <p>{{ _('Review the submitted Form 1 and make an approval decision.') }}</p>
+</div>
+
+    {% if form1 %}
+    <div class="card">
+        <p><strong>{{ _('UID:') }}</strong> {{ form1['user_id'] }}</p>
+
+        <p>
+            <strong>{{ _('Audit Status:') }}</strong>
+            {% if form1.audit_result == 'APPROVED' %}
+                <span style="display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; background: #dcfce7; color: #166534;">{{ form1.audit_result }}</span>
+            {% elif form1.audit_result == 'REJECTED' %}
+                <span style="display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; background: #fee2e2; color: #991b1b;">{{ form1.audit_result }}</span>
+            {% else %}
+                <span style="display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; background: #fef3c7; color: #92400e;">{{ form1.audit_result }}</span>
+            {% endif %}
+        </p>
+        <p>
+            <strong>{{ _('Advisor Decision:') }}</strong>
+            {% if form1.advisor_decision == 'APPROVED' %}
+                <span style="display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; background: #dcfce7; color: #166534;">{{ form1.advisor_decision }}</span>
+            {% elif form1.advisor_decision == 'REJECTED' %}
+                <span style="display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; background: #fee2e2; color: #991b1b;">{{ form1.advisor_decision }}</span>
+            {% else %}
+                <span style="display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; background: #fef3c7; color: #92400e;">{{ form1.advisor_decision }}</span>
+            {% endif %}
+        </p>
+        <p><strong>{{ _('Submitted At:') }}</strong> {{ form1['submitted_at'].strftime('%Y-%m-%d %H:%M') if form1['submitted_at'] else '—' }}</p>
+        <p><strong>{{ _('Audit Performed At:') }}</strong> {{ form1['audit_performed_at'].strftime('%Y-%m-%d %H:%M') if form1['audit_performed_at'] else '—' }}</p>
+    </div>
+    <div class="card">
+        {% if courses %}
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ _('Course') }}</th>
+                    <th>{{ _('Title') }}</th>
+                    <th>{{ _('Credits') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td>{{ course['department_code'] }} {{ course['course_number'] }}</td>
+                    <td>{{ course['title'] }}</td>
+                    <td>{{ course['credit_hours'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+
+        {% if form1['advisor_decision'] == 'PENDING' %}
+        <h3>{{ _('Make a Decision') }}</h3>
+        <p>{{ _('Based on the audit result and course selection, please approve or reject this Form 1.') }}</p>
+        <form method="POST" style="display: grid; grid-template-columns: auto auto; gap: 10px; width: auto; margin-top: 20px;">
+            <button type="submit" name="decision" value="APPROVED">{{ _('Approve') }}</button>
+            <button type="submit" name="decision" value="REJECTED" class="btn-danger">{{ _('Reject') }}</button>
+        </form>
+        {% endif %}
+
+        <p style="margin-top: 30px;"><a href="/advisor/ads/advisees_list">{{ _('Back to Advisees') }}</a></p>
+    </div>
+
+    {% else %}
+        <p>{{ _('Form 1 not found.') }}</p>
+        <p><a href="/advisor/ads/advisees_list">{{ _('Back to Advisees') }}</a></p>
+    {% endif %}
+{% endblock %}

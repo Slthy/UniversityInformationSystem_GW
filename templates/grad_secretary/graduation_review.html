@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Graduation Review') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    {% if graduation %}
+    <h1>{{ _('Graduation Review') }} - {{ graduation['first_name'] }} {{ graduation['last_name'] }}</h1>
+    {% else %}
+    <h1>{{ _('Graduation Review') }}</h1>
+    {% endif %}
+    <p>{{ _('Review the graduation application and an approval decision.') }}</p>
+</div>
+
+<div class="card">
+    {% if graduation %}
+        <p><strong>{{ _('UID:') }}</strong> {{ graduation['user_id'] }}</p>
+
+        <h3>{{ _('Graduation Status') }}</h3>
+        <p>
+            <strong>{{ _('Audit Result:') }}</strong>
+            {% if graduation.get('audit_result') == 'APPROVED' %}
+                <span style="display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; background: #dcfce7; color: #166534;">{{ graduation.get('audit_result') }}</span>
+            {% elif graduation.get('audit_result') == 'REJECTED' %}
+                <span style="display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; background: #fee2e2; color: #991b1b;">{{ graduation.get('audit_result') }}</span>
+            {% else %}
+                <span style="display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; background: #fef3c7; color: #92400e;">{{ graduation.get('audit_result', 'PENDING') }}</span>
+            {% endif %}
+        </p>
+        <p>
+            <strong>{{ _('Secretary Decision:') }}</strong>
+            {% if graduation.get('gs_decision') == 'APPROVED' %}
+                <span style="display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; background: #dcfce7; color: #166534;">{{ graduation.get('gs_decision') }}</span>
+            {% elif graduation.get('gs_decision') == 'REJECTED' %}
+                <span style="display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; background: #fee2e2; color: #991b1b;">{{ graduation.get('gs_decision') }}</span>
+            {% else %}
+                <span style="display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; background: #fef3c7; color: #92400e;">{{ _('Pending') }}</span>
+            {% endif %}
+        </p>
+        <p><strong>{{ _('Submitted At:') }}</strong> {{ graduation['submitted_at'].strftime('%Y-%m-%d %H:%M') if graduation.get('submitted_at') else '—' }}</p>
+</div>
+<div class="card">
+        {% if transcript %}
+        <h3>{{ _('Student Transcript') }}</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ _('Course') }}</th>
+                    <th>{{ _('Title') }}</th>
+                    <th>{{ _('Credits') }}</th>
+                    <th>{{ _('Grade') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in transcript %}
+                <tr>
+                    <td>{{ course['department_code'] }} {{ course['course_number'] }}</td>
+                    <td>{{ course['title'] }}</td>
+                    <td>{{ course['credit_hours'] }}</td>
+                    <td>{{ course['grade_code'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+</div>
+<div class="card">
+        {% if graduation.get('gs_decision') == 'PENDING' %}
+        <h3>{{ _('Make a Decision') }}</h3>
+        <p>{{ _('Based on the audit result and student transcript, please approve or reject this graduation application.') }}</p>
+        <form method="POST" style="display: grid; grid-template-columns: auto auto; gap: 10px; width: auto; margin-top: 20px;">
+            <button type="submit" name="decision" value="APPROVED">{{ _('Approve') }}</button>
+            <button type="submit" name="decision" value="REJECTED" class="btn-danger">{{ _('Reject') }}</button>
+        </form>
+        {% endif %}
+
+        {% if decision_saved %}
+        <p style="margin-top: 20px; padding: 12px; background: #dcfce7; color: #166534; border-radius: 6px; font-weight: 600;">
+            {{ _('Decision saved successfully.') }}
+        </p>
+        {% endif %}
+
+        <p style="margin-top: 30px;"><a href="{{ url_for('grad_secretery.regs.records') }}">{{ _('Back to Records') }}</a></p>
+</div>
+    {% else %}
+        <p>{{ _('Graduation application not found.') }}</p>
+        <p><a href="{{ url_for('grad_secretery.regs.records') }}">{{ _('Back to Records') }}</a></p>
+    {% endif %}
+</div>
+
+{% endblock %}

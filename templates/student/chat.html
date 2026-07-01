@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Student Chat') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Student Support Chat') }}</h1>
+    <p>{{ _('Your chat with GS/Admin (Thread #%(thread_id)s).', thread_id=thread_id) }}</p>
+
+    <div style="border: 1px solid #dbe2ea; border-radius: 10px; padding: 16px; max-height: 420px; overflow-y: auto; background: #fafcff; margin-bottom: 16px;">
+        {% if messages %}
+            {% for msg in messages %}
+                <div style="margin-bottom: 12px; {% if msg.sender_user_id == session.get('user_id') %}text-align: right;{% endif %}">
+                    <div style="display: inline-block; max-width: 75%; background: {% if msg.sender_user_id == session.get('user_id') %}#dbeafe{% else %}#e2e8f0{% endif %}; padding: 10px 12px; border-radius: 10px;">
+                        <div style="font-size: 12px; color: #475569; margin-bottom: 4px;">
+                            {{ msg.sender_name }} ({{ msg.sender_role }})
+                        </div>
+                        <div>{{ msg.message_text }}</div>
+                        <div style="font-size: 11px; color: #64748b; margin-top: 6px;">{{ msg.created_at }}</div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>{{ _('No messages yet. Ask your question to get started.') }}</p>
+        {% endif %}
+    </div>
+
+    <form method="POST">
+        <label for="message">{{ _('Message') }}</label>
+        <textarea id="message" name="message" rows="3" placeholder="{{ _('Type your question...') }}" required style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px;"></textarea>
+        <button type="submit">{{ _('Send') }}</button>
+    </form>
+</div>
+{% endblock %}

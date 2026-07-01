@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('Documentation') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Documentation') }}</h1>
+    <p>{{ _('Built HTML docs are not available right now. You can still access the project PDF documentation below.') }}</p>
+
+    {% if pdf_files %}
+    <ul style="margin-left: 20px; line-height: 1.9;">
+        {% for pdf in pdf_files %}
+        <li>
+            <a href="{{ url_for('system_admin.serve_pdf_docs', filename=pdf) }}" target="_blank" rel="noopener noreferrer">
+                {{ pdf }}
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>{{ _('No documentation files were found.') }}</p>
+    {% endif %}
+</div>
+{% endblock %}

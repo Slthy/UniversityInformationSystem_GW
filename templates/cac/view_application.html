@@ -1,0 +1,401 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Application Details') }}{% endblock %}
+
+{% block content %}
+{% set roles = session.get('roles') or [session.get('role')] %}
+<div class="card">
+    <h1>{{ _('Application Details') }}: {{ application['app_id'] }}</h1>
+
+    {% if 'ADMIN' in roles or 'GS' in roles or 'CAC' in roles %}
+        <p style="margin-top: 12px;">
+            <a
+                href="{{ url_for('cac.apps.edit_application', app_id=application['app_id']) }}"
+                style="display: inline-block; padding: 8px 14px; background-color: #2563eb; color: white; text-decoration: none; border-radius: 6px;"
+            >
+                {{ _('Edit Application') }}
+            </a>
+        </p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>{{ _('Applicant Information') }}</h2>
+
+    <table>
+        <tr>
+            <th>{{ _('Full Name') }}</th>
+            <td>
+                {{ application['first_name'] }}
+                {% if application['middle_name'] %}
+                    {{ application['middle_name'] }}
+                {% endif %}
+                {{ application['last_name'] }}
+            </td>
+        </tr>
+        <tr>
+            <th>{{ _('Email') }}</th>
+            <td>{{ application['email'] or _('N/A') }}</td>
+        </tr>
+        <tr>
+            <th>{{ _('Phone') }}</th>
+            <td>{{ application['phone'] or _('N/A') }}</td>
+        </tr>
+        <tr>
+            <th>{{ _('Date of Birth') }}</th>
+            <td>{{ application['date_of_birth'] or _('N/A') }}</td>
+        </tr>
+        <tr>
+            <th>{{ _('Address') }}</th>
+            <td>
+                {% if application['line_one'] %}
+                    {{ application['line_one'] }}<br>
+                    {% if application['line_two'] %}
+                        {{ application['line_two'] }}<br>
+                    {% endif %}
+                    {{ application['city'] }}
+                    {% if application['state_region'] %}
+                        , {{ application['state_region'] }}
+                    {% endif %}
+                    {{ application['postal_code'] }}
+                    {% if application['country_code'] %}
+                        <br>{{ application['country_code'] }}
+                    {% endif %}
+                {% else %}
+                    {{ _('N/A') }}
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h2>{{ _('Application Status and Program') }}</h2>
+
+    <table>
+        <tr>
+            <th>{{ _('Program') }}</th>
+            <td>
+                {{ application['program_code'] }}
+                {% if application['program_name'] %}
+                    - {{ application['program_name'] }}
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <th>{{ _('Application Term') }}</th>
+            <td>{{ application['semester'] }} {{ application['app_year'] }}</td>
+        </tr>
+        <tr>
+            <th>{{ _('Workflow Status') }}</th>
+            <td><strong>{{ application['workflow_status_code']|replace('_', ' ')|title }}</strong></td>
+        </tr>
+        <tr>
+            <th>{{ _('Submitted At') }}</th>
+            <td>{{ application['submitted_at'] or _('Not submitted') }}</td>
+        </tr>
+        <tr>
+            <th>{{ _('Review Ready At') }}</th>
+            <td>{{ application['review_ready_at'] or _('Not ready for review') }}</td>
+        </tr>
+        <tr>
+            <th>{{ _('Final Decision') }}</th>
+            <td>{{ application['decision_code'] or _('Pending') }}</td>
+        </tr>
+        <tr>
+            <th>{{ _('Decision At') }}</th>
+            <td>{{ application['final_decision_at'] or _('N/A') }}</td>
+        </tr>
+        <tr>
+            <th>{{ _('Internal Note') }}</th>
+            <td>{{ application['internal_note'] or _('None') }}</td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h2>{{ _('Academic Scores') }}</h2>
+
+    <table>
+        <tr>
+            <th>{{ _('TOEFL Score') }}</th>
+            <td>{{ toefl['total_score'] if toefl and toefl['total_score'] else _('N/A') }}</td>
+        </tr>
+        <tr>
+            <th>{{ _('TOEFL Exam Date') }}</th>
+            <td>{{ toefl['exam_date'] if toefl and toefl['exam_date'] else _('N/A') }}</td>
+        </tr>
+        <tr>
+            <th>{{ _('GRE Verbal') }}</th>
+            <td>{{ gre['verbal'] if gre and gre['verbal'] else _('N/A') }}</td>
+        </tr>
+        <tr>
+            <th>{{ _('GRE Quantitative') }}</th>
+            <td>{{ gre['quantitative'] if gre and gre['quantitative'] else _('N/A') }}</td>
+        </tr>
+        <tr>
+            <th>{{ _('GRE Total') }}</th>
+            <td>{{ gre['total'] if gre and gre['total'] else _('N/A') }}</td>
+        </tr>
+        <tr>
+            <th>{{ _('GRE Subject') }}</th>
+            <td>
+                {% if gre and gre['subject_name'] %}
+                    {{ gre['subject_name'] }}
+                    {% if gre['subject_score'] %}
+                        ({{ _('Score') }}: {{ gre['subject_score'] }})
+                    {% endif %}
+                {% else %}
+                    {{ _('None') }}
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <th>{{ _('GRE Exam Date') }}</th>
+            <td>{{ gre['exam_date'] if gre and gre['exam_date'] else _('N/A') }}</td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h2>{{ _('Previous Degrees') }}</h2>
+
+    {% if previous_degrees %}
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ _('Order') }}</th>
+                    <th>{{ _('Type') }}</th>
+                    <th>{{ _('Major') }}</th>
+                    <th>{{ _('University') }}</th>
+                    <th>{{ _('Year') }}</th>
+                    <th>{{ _('GPA') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for degree in previous_degrees %}
+                    <tr>
+                        <td>{{ degree['degree_order'] }}</td>
+                        <td>{{ degree['degree_type'] }}</td>
+                        <td>{{ degree['major_name'] }}</td>
+                        <td>{{ degree['university_name'] }}</td>
+                        <td>{{ degree['degree_year'] }}</td>
+                        <td>{{ degree['degree_gpa'] or _('N/A') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>{{ _('No previous degrees listed.') }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>{{ _('Transcripts') }}</h2>
+
+    {% if transcripts %}
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ _('Transcript ID') }}</th>
+                    <th>{{ _('Degree') }}</th>
+                    <th>{{ _('University') }}</th>
+                    <th>{{ _('Method') }}</th>
+                    <th>{{ _('Status') }}</th>
+                    <th>{{ _('Registrar URL') }}</th>
+                    <th>{{ _('Mailed Sent At') }}</th>
+                    <th>{{ _('Received At') }}</th>
+                    {% if 'ADMIN' in roles or 'GS' in roles or 'REGISTRAR' in roles %}
+                        <th>{{ _('Action') }}</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for transcript in transcripts %}
+                    <tr>
+                        <td>{{ transcript['transcript_id'] }}</td>
+                        <td>
+                            {{ transcript['degree_type'] or _('N/A') }}
+                            {% if transcript['degree_order'] %}
+                                #{{ transcript['degree_order'] }}
+                            {% endif %}
+                        </td>
+                        <td>{{ transcript['university_name'] or _('N/A') }}</td>
+                        <td>{{ transcript['method_code'] }}</td>
+                        <td>{{ transcript['status_code'] }}</td>
+                        <td>
+                            {% if transcript['registrar_url'] %}
+                                <a href="{{ transcript['registrar_url'] }}">{{ _('Registrar Link') }}</a>
+                            {% else %}
+                                {{ _('N/A') }}
+                            {% endif %}
+                        </td>
+                        <td>{{ transcript['mailed_sent_at'] or _('N/A') }}</td>
+                        <td>{{ transcript['received_at'] or _('Not received') }}</td>
+
+                        {% if 'ADMIN' in roles or 'GS' in roles or 'REGISTRAR' in roles %}
+                            <td>
+                                {% if transcript['status_code'] != 'RECEIVED' %}
+                                    <form method="POST" action="{{ url_for('grad_secretery.apps.mark_transcript_received', transcript_id=transcript['transcript_id']) }}">
+                                        <button type="submit">{{ _('Mark Received') }}</button>
+                                    </form>
+                                {% else %}
+                                    {{ _('Received') }}
+                                {% endif %}
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>{{ _('No transcript records found.') }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>{{ _('Work Experience') }}</h2>
+
+    {% if work_experience %}
+        {% for work in work_experience %}
+            <div style="background: #fffdf7; padding: 10px; margin-bottom: 10px; border-left: 4px solid #7a4e10;">
+                <p>
+                    <strong>{{ work['job_title'] or _('Position not listed') }}</strong>
+                    {% if work['employer_name'] %}
+                        {{ _('at') }} {{ work['employer_name'] }}
+                    {% endif %}
+                </p>
+                <p>
+                    <small>
+                        {{ work['start_date'] or _('N/A') }}
+                        {{ _('to') }}
+                        {{ work['end_date'] or _('Present') }}
+                    </small>
+                </p>
+                <p>{{ work['description'] or _('No description provided.') }}</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>{{ _('No work experience provided.') }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>{{ _('References') }}</h2>
+
+    {% if references %}
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ _('Slot') }}</th>
+                    <th>{{ _('Name') }}</th>
+                    <th>{{ _('Affiliation / Title') }}</th>
+                    <th>{{ _('Email') }}</th>
+                    <th>{{ _('Status') }}</th>
+                    <th>{{ _('Requested At') }}</th>
+                    <th>{{ _('Submitted At') }}</th>
+                    <th>{{ _('Letter') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reference in references %}
+                    <tr>
+                        <td>{{ reference['slot_no'] }}</td>
+                        <td>{{ reference['ref_first_name'] }} {{ reference['ref_last_name'] }}</td>
+                        <td>
+                            {{ reference['ref_affiliation'] }}
+                            {% if reference['ref_title'] %}
+                                <br>{{ reference['ref_title'] }}
+                            {% endif %}
+                        </td>
+                        <td>{{ reference['ref_email'] }}</td>
+                        <td>{{ reference['status_code'] }}</td>
+                        <td>{{ reference['requested_at'] or _('N/A') }}</td>
+                        <td>{{ reference['submitted_at'] or _('Not submitted') }}</td>
+                        <td>
+                            {% if reference['letter_text'] %}
+                                <details>
+                                    <summary>{{ _('View Letter') }}</summary>
+                                    <p>{{ reference['letter_text'] }}</p>
+                                </details>
+                            {% else %}
+                                {{ _('No letter yet') }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>{{ _('No references listed.') }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>{{ _('Reviewer Feedback') }}</h2>
+
+    {% if reviews %}
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ _('Reviewer') }}</th>
+                    <th>{{ _('Recommendation') }}</th>
+                    <th>{{ _('Recommended Advisor') }}</th>
+                    <th>{{ _('Reject Reason') }}</th>
+                    <th>{{ _('Deficiency Courses') }}</th>
+                    <th>{{ _('Submitted At') }}</th>
+                    <th>{{ _('Comments') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for review in reviews %}
+                    <tr>
+                        <td>{{ review['reviewer_first_name'] }} {{ review['reviewer_last_name'] }}</td>
+                        <td>{{ review['recommendation_code'] or _('Pending') }}</td>
+                        <td>
+                            {% if review['advisor_first_name'] %}
+                                {{ review['advisor_first_name'] }} {{ review['advisor_last_name'] }}
+                            {% else %}
+                                {{ _('None') }}
+                            {% endif %}
+                        </td>
+                        <td>{{ review['reject_reason_code'] or _('N/A') }}</td>
+                        <td>{{ review['deficiency_courses'] or _('None') }}</td>
+                        <td>{{ review['submitted_at'] or _('Not submitted') }}</td>
+                        <td>{{ review['comments'] or _('No comments') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>{{ _('No reviews have been assigned yet.') }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>{{ _('Statements') }}</h2>
+
+    <p>
+        <strong>{{ _('Areas of Interest:') }}</strong><br>
+        {{ application['areas_of_interest'] or _('None provided') }}
+    </p>
+
+    <p>
+        <strong>{{ _('Experience Summary:') }}</strong><br>
+        {{ application['experience_summary'] or _('None provided') }}
+    </p>
+</div>
+
+<div class="card">
+    {% if 'ADMIN' in roles %}
+        <p><a href="{{ url_for('grad_secretery.apps.gs_admissions') }}">{{ _('Back to Admissions Workflow') }}</a></p>
+        <p><a href="{{ url_for('cac.apps.cac_home') }}">{{ _('Back to Admissions Committee') }}</a></p>
+    {% elif 'GS' in roles or 'REGISTRAR' in roles %}
+        <p><a href="{{ url_for('grad_secretery.apps.gs_admissions') }}">{{ _('Back to Admissions Workflow') }}</a></p>
+    {% elif 'REVIEWER' in roles %}
+        <p><a href="{{ url_for('reviewer.apps.assigned_reviews') }}">{{ _('Back to Assigned Reviews') }}</a></p>
+    {% else %}
+        <p><a href="{{ url_for('cac.apps.cac_home') }}">{{ _('Back to Admissions Committee') }}</a></p>
+    {% endif %}
+</div>
+{% endblock %}

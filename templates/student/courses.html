@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Courses') }}{% endblock %}
+
+{% block content %}
+{% if has_hold %}
+<div class="flash error">
+    {{ _('You have an active advising hold. You cannot register for courses until your advisor lifts the hold.') }}
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>{{ _('Current Schedule') }}</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>{{ _('Course') }}</th>
+                <th>{{ _('Title') }}</th>
+                <th>{{ _('Term') }}</th>
+                <th>{{ _('Day') }}</th>
+                <th>{{ _('Time') }}</th>
+                <th>{{ _('Room') }}</th>
+                <th>{{ _('Action') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for course in current_courses %}
+            <tr>
+                <td>{{ course['department_code'] }} {{ course['course_number'] }}</td>
+                <td>{{ course['title'] }}</td>
+                <td>{{ course['term_name'] }} {{ course['year'] }}</td>
+                <td>{{ course['day'] }}</td>
+                <td>{{ course['start_time'] }}–{{ course['end_time'] }}</td>
+                <td>{{ course['room_code'] or _('TBA') }}</td>
+                <td>
+                    {% if not has_hold %}
+                    <form method="POST" action="{{ url_for('student.regs.drop_course', offering_id=course['offering_id']) }}">
+                        <button type="submit" class="btn-danger">{{ _('Drop') }}</button>
+                    </form>
+                    {% else %}
+                    <button type="button" style="background-color: red;" disabled>{{ _('Unavailable') }}</button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7">{{ _('No courses currently enrolled.') }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h1>{{ _('Available Courses') }}</h1>
+    <p>{{ _('Browse scheduled courses and register if you meet the requirements.') }}</p>
+    <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+        <input type="text" id="courseSearch" placeholder="{{ _('Search by title, semester, or time...') }}" oninput="filterCourses()" style="flex: 2;">
+        <select id="termFilter" onchange="filterCourses()" style="flex: 1;">
+            <option value="">{{ _('All Terms') }}</option>
+            <option value="Fall">{{ _('Fall') }}</option>
+            <option value="Spring">{{ _('Spring') }}</option>
+            <option value="Summer">{{ _('Summer') }}</option>
+        </select>
+        <select id="yearFilter" onchange="filterCourses()" style="flex: 1;">
+            <option value="">{{ _('All Years') }}</option>
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+        </select>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>{{ _('Course') }}</th>
+                <th>{{ _('Title') }}</th>
+                <th>{{ _('Term') }}</th>
+                <th>{{ _('Day') }}</th>
+                <th>{{ _('Time') }}</th>
+                <th>{{ _('Room') }}</th>
+                <th>{{ _('Seats') }}</th>
+                <th>{{ _('Instructor') }}</th>
+                <th>{{ _('Status') }}</th>
+                <th>{{ _('Action') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for course in all_courses %}
+            <tr data-term="{{ course['term_name'] }}" data-year="{{ course['year'] }}">
+                <td>{{ course['department_code'] }} {{ course['course_number'] }}</td>
+                <td>{{ course['title'] }}</td>
+                <td>{{ course['term_name'] }} {{ course['year'] }}</td>
+                <td>{{ course['day'] }}</td>
+                <td>{{ course['start_time'] }} - {{ course['end_time'] }}</td>
+                <td>{{ course['room_code'] or _('TBA') }}</td>
+                <td>{{ course['current_enrollment'] }}/{{ course['capacity'] }}</td>
+                <td>{{ course['instructor'] or _('TBA') }}</td>
+                <td>{{ course['status'] }}</td>
+                <td>
+                    {% if course['status'] == 'Eligible' and not has_hold %}
+                    <form method="POST" action="{{ url_for('student.regs.add_course', offering_id=course['offering_id']) }}">
+                        <button type="submit">{{ _('Register') }}</button>
+                    </form>
+                    {% else %}
+                    <button type="button" style="background-color: red;" disabled>{{ _('Unavailable') }}</button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+function filterCourses() {
+    const searchInput = document.getElementById('courseSearch').value.toLowerCase();
+    const selectedTerm = document.getElementById('termFilter').value;
+    const selectedYear = document.getElementById('yearFilter').value;
+
+    document.querySelectorAll('table:last-of-type tbody tr').forEach(row => {
+        const matchesSearch = row.textContent.toLowerCase().includes(searchInput);
+        const matchesTerm = !selectedTerm || row.dataset.term === selectedTerm;
+        const matchesYear = !selectedYear || row.dataset.year === selectedYear;
+
+        row.style.display = (matchesSearch && matchesTerm && matchesYear) ? '' : 'none';
+    });
+}
+</script>
+
+{% endblock %}

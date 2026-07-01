@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Admissions Graduate Secretary Dashboard') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Admissions Graduate Secretary Dashboard') }}</h1>
+    <p>
+        {{ _('Use this page as the graduate secretary entry point for admissions operations.') }}
+    </p>
+</div>
+
+<div class="dashboard-grid">
+    <div class="dashboard-box">
+        <h3>{{ _('Application Status') }}</h3>
+        <p>{{ _('Track materials intake, applications under review, decision-ready cases, deposits, and matriculation.') }}</p>
+        <a href="{{ url_for('grad_secretery.apps.gs_application_status') }}">{{ _('Open Application Status') }}</a>
+    </div>
+
+    <div class="dashboard-box">
+        <h3>{{ _('Admissions Review Dashboard') }}</h3>
+        <p>{{ _('Open the shared review dashboard to monitor review-stage applications and final decision readiness.') }}</p>
+        <a href="{{ url_for('cac.apps.admissions_review_dashboard') }}">{{ _('Open Review Dashboard') }}</a>
+    </div>
+
+    <div class="dashboard-box">
+        <h3>{{ _('Applicants Report') }}</h3>
+        <p>{{ _('Filter graduate applicants by semester, year, or degree program.') }}</p>
+        <a href="{{ url_for('grad_secretery.apps.gs_applicants_report') }}">{{ _('View Report') }}</a>
+    </div>
+
+    <div class="dashboard-box">
+        <h3>{{ _('Admitted Students Report') }}</h3>
+        <p>{{ _('Filter admitted students by semester, year, or degree program.') }}</p>
+        <a href="{{ url_for('grad_secretery.apps.gs_admitted_report') }}">{{ _('View Report') }}</a>
+    </div>
+
+    <div class="dashboard-box">
+        <h3>{{ _('Admissions Statistics') }}</h3>
+        <p>{{ _('View aggregate totals for applicants, admits, rejections, and GRE averages.') }}</p>
+        <a href="{{ url_for('grad_secretery.apps.gs_admissions_statistics') }}">{{ _('View Statistics') }}</a>
+    </div>
+</div>
+{% endblock %}

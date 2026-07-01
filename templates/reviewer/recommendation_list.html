@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Application References') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Application References') }}</h1>
+    <p>
+        {{ _('Review recommendation letters and reference details associated with graduate applications.') }}
+    </p>
+</div>
+
+<div class="card">
+    {% if references %}
+        <table border="1" cellpadding="8">
+            <thead>
+                <tr>
+                    <th>{{ _('Reference ID') }}</th>
+                    <th>{{ _('Application') }}</th>
+                    <th>{{ _('Applicant') }}</th>
+                    <th>{{ _('Program') }}</th>
+                    <th>{{ _('Slot') }}</th>
+                    <th>{{ _('Recommender') }}</th>
+                    <th>{{ _('Email') }}</th>
+                    <th>{{ _('Affiliation') }}</th>
+                    <th>{{ _('Status') }}</th>
+                    <th>{{ _('Requested') }}</th>
+                    <th>{{ _('Submitted') }}</th>
+                    <th>{{ _('Letter') }}</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for reference in references %}
+                    <tr>
+                        <td>{{ reference['reference_id'] }}</td>
+
+                        <td>{{ reference['app_id'] }}</td>
+
+                        <td>
+                            {{ reference['applicant_first_name'] }}
+                            {{ reference['applicant_last_name'] }}
+                        </td>
+
+                        <td>
+                            {{ reference['program_code'] }}
+                            {% if reference['program_name'] %}
+                                - {{ reference['program_name'] }}
+                            {% endif %}
+                        </td>
+
+                        <td>{{ reference['slot_no'] }}</td>
+
+                        <td>
+                            {{ reference['ref_first_name'] }}
+                            {{ reference['ref_last_name'] }}
+                        </td>
+
+                        <td>{{ reference['ref_email'] }}</td>
+
+                        <td>
+                            {{ reference['ref_affiliation'] }}
+                            {% if reference['ref_title'] %}
+                                <br>
+                                {{ reference['ref_title'] }}
+                            {% endif %}
+                        </td>
+
+                        <td>{{ reference['status_code'] }}</td>
+
+                        <td>
+                            {% if reference['requested_at'] %}
+                                {{ reference['requested_at'] }}
+                            {% else %}
+                                {{ _('Not requested') }}
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if reference['submitted_at'] %}
+                                {{ reference['submitted_at'] }}
+                            {% else %}
+                                {{ _('Not submitted') }}
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if reference['letter_text'] %}
+                                <details>
+                                    <summary>{{ _('View letter') }}</summary>
+                                    <p>{{ reference['letter_text'] }}</p>
+                                </details>
+                            {% else %}
+                                {{ _('No letter yet') }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>{{ _('No application references found.') }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    {% if role in ['CAC', 'Admin'] %}
+        <p>
+            <a href="{{ url_for('cac.apps.cac_home') }}">
+                {{ _('Back to Admissions Committee') }}
+            </a>
+        </p>
+    {% else %}
+        <p>
+            <a href="{{ url_for('reviewer.apps.assigned_reviews') }}">
+                {{ _('Back to Assigned Reviews') }}
+            </a>
+        </p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Recommendation Request Links') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Recommendation Request Links') }}</h1>
+    <p>
+        {{ _('Your application has been submitted. Share each secure link below with the matching recommender.') }}
+        {{ _('Your application will remain incomplete until all 3 recommendation letters are submitted.') }}
+    </p>
+</div>
+
+<div class="card">
+    <h2>{{ _('Application') }}</h2>
+
+    <p><strong>{{ _('Application ID:') }}</strong> {{ application['app_id'] }}</p>
+    <p>
+        <strong>{{ _('Applicant:') }}</strong>
+        {{ application['applicant_first_name'] }} {{ application['applicant_last_name'] }}
+    </p>
+    <p>
+        <strong>{{ _('Program:') }}</strong>
+        {{ application['program_code'] }}
+        {% if application['program_name'] %}
+            - {{ application['program_name'] }}
+        {% endif %}
+    </p>
+    <p><strong>{{ _('Term:') }}</strong> {{ application['semester'] }} {{ application['app_year'] }}</p>
+</div>
+
+<div class="card">
+    <h2>{{ _('Recommender Links') }}</h2>
+
+    {% if references %}
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ _('Slot') }}</th>
+                    <th>{{ _('Recommender') }}</th>
+                    <th>{{ _('Email') }}</th>
+                    <th>{{ _('Status') }}</th>
+                    <th>{{ _('Submission Link') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reference in references %}
+                    {% set submission_link = url_for(
+                        'applicant.apps.recommendation_submit',
+                        submission_token=reference['submission_token'],
+                        _external=True
+                    ) %}
+                    <tr>
+                        <td>{{ reference['slot_no'] }}</td>
+                        <td>
+                            {{ reference['ref_first_name'] }} {{ reference['ref_last_name'] }}
+                            <br>
+                            <small>{{ reference['ref_affiliation'] }}{% if reference['ref_title'] %}, {{ reference['ref_title'] }}{% endif %}</small>
+                        </td>
+                        <td>{{ reference['ref_email'] }}</td>
+                        <td>
+                            {{ reference['status_code'] }}
+                            {% if reference['submitted_at'] %}
+                                <br>
+                                <small>{{ _('Submitted at') }} {{ reference['submitted_at'] }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ submission_link }}">{{ submission_link }}</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>{{ _('No recommendation requests found.') }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <p><a href="{{ url_for('applicant.apps.status') }}">{{ _('Check Application Status') }}</a></p>
+    <p><a href="{{ url_for('applicant.apps.index') }}">{{ _('Back to Applicant Dashboard') }}</a></p>
+</div>
+{% endblock %}

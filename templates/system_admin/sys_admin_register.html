@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Create User') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Create User') }}</h1>
+    <p>{{ _('Create a new user account and assign a role.') }}</p>
+
+    <form method="POST" action="{{ url_for('system_admin.sys_admin_register') }}">
+        <label>{{ _('First Name') }} *</label>
+        <input type="text" name="first_name" required>
+
+        <label>{{ _('Middle Name') }}</label>
+        <input type="text" name="middle_name">
+
+        <label>{{ _('Last Name') }} *</label>
+        <input type="text" name="last_name" required>
+
+        <label>{{ _('Email') }} *</label>
+        <input type="email" name="email" required>
+
+        <label>{{ _('Username') }} *</label>
+        <input type="text" name="username" required>
+
+        <label>{{ _('Password') }} *</label>
+        <input type="password" name="password" required>
+
+        <label>{{ _('Role') }} *</label>
+        <select id="role" name="role" required>
+            <option value="">{{ _('Select role') }}</option>
+            <option value="ADMIN">{{ _('System Administrator') }}</option>
+            <option value="GS">{{ _('Graduate Secretary') }}</option>
+            <option value="REGISTRAR">{{ _('Registrar') }}</option>
+            <option value="ADVISOR">{{ _('Faculty Advisor') }}</option>
+            <option value="INSTRUCTOR">{{ _('Faculty Instructor') }}</option>
+            <option value="CAC">{{ _('Chair of Admissions Committee') }}</option>
+            <option value="APPLICANT">{{ _('Applicant') }}</option>
+            <option value="STUDENT">{{ _('Student') }}</option>
+        </select>
+
+        <div id="faculty-fields" style="display: none;">
+            <label>{{ _('Department') }} *</label>
+            <select id="department_id" name="department_id">
+                <option value="">{{ _('Select department') }}</option>
+                <option value="1">{{ _('Computer Science') }}</option>
+                <option value="2">{{ _('Electrical and Computer Engineering') }}</option>
+                <option value="3">{{ _('Mathematics') }}</option>
+            </select>
+        </div>
+
+        <div id="student-fields" style="display: none;">
+            <label>{{ _('Program') }} *</label>
+            <select id="program_id" name="program_id">
+                <option value="">{{ _('Select program') }}</option>
+                <option value="1">{{ _('Masters in Computer Science') }}</option>
+                <option value="2">{{ _('PhD in Computer Science') }}</option>
+            </select>
+        </div>
+
+        <button type="submit">{{ _('Create User') }}</button>
+    </form>
+</div>
+
+<script>
+    const roleSelect = document.getElementById('role');
+    const facultyFields = document.getElementById('faculty-fields');
+    const studentFields = document.getElementById('student-fields');
+    const facultyRoles = ['ADVISOR', 'REVIEWER', 'INSTRUCTOR', 'CAC'];
+    
+    roleSelect.addEventListener('change', function() {
+        facultyFields.style.display = facultyRoles.includes(this.value) ? 'block' : 'none';
+        studentFields.style.display = this.value === 'STUDENT' ? 'block' : 'none';
+    });
+</script>
+{% endblock %}

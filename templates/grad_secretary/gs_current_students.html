@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Current Students Report') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Current Students Report') }}</h1>
+    <p>{{ _('Active and graduation-cleared students, filterable by program and admit year.') }}</p>
+</div>
+
+<div class="card">
+    <form method="GET" action="{{ url_for('grad_secretery.regs.gs_current_students_report') }}" class="filter-form">
+        <div class="filter-row">
+            <div class="filter-group">
+                <label for="program_id">{{ _('Program:') }}</label>
+                <select id="program_id" name="program_id">
+                    <option value="">{{ _('All') }}</option>
+                    {% for prog in programs %}
+                    <option value="{{ prog['program_id'] }}"
+                        {% if sel_program_id == prog['program_id']|string %}selected{% endif %}>
+                        {{ prog['program_code'] }} - {{ prog['degree_level'] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="admit_year">{{ _('Admit Year:') }}</label>
+                <select id="admit_year" name="admit_year">
+                    <option value="">{{ _('All') }}</option>
+                    {% for y in admit_years %}
+                    <option value="{{ y }}" {% if sel_admit_year == y|string %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn-primary">{{ _('Filter') }}</button>
+            <a href="{{ url_for('grad_secretery.regs.gs_current_students_report') }}" class="btn-secondary">{{ _('Clear') }}</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table class="records-table">
+            <thead>
+                <tr>
+                    <th>{{ _('Name') }}</th>
+                    <th>{{ _('Email') }}</th>
+                    <th>{{ _('Program') }}</th>
+                    <th>{{ _('Degree Level') }}</th>
+                    <th>{{ _('Admit Term') }}</th>
+                    <th>{{ _('Admit Year') }}</th>
+                    <th>{{ _('Status') }}</th>
+                    <th>{{ _('Hold Active') }}</th>
+                    <th>{{ _('Advisor') }}</th>
+                    <th class="center">{{ _('Transcript') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>{{ s['first_name'] }} {{ s['last_name'] }}</td>
+                    <td>{{ s['email'] }}</td>
+                    <td>{{ s['program_code'] }}</td>
+                    <td>{{ s['degree_level'] }}</td>
+                    <td>{{ s['admit_term'] if s['admit_term'] else '—' }}</td>
+                    <td>{{ s['first_registration_year'] if s['first_registration_year'] else '—' }}</td>
+                    <td>{{ s['current_status'] }}</td>
+                    <td>{{ _('Yes') if s['advising_hold_active'] else _('No') }}</td>
+                    <td>{{ s['advisor_name'] if s['advisor_name'] else '—' }}</td>
+                    <td class="center">
+                        <a href="{{ url_for('grad_secretery.ads.student_transcript', student_id=s['student_id']) }}" class="inline-link-btn">
+                            {{ _('View') }}
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="10" class="center">{{ _('No students found.') }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+.filter-form { margin-top: 16px; }
+.filter-row  { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+.filter-group { display: flex; flex-direction: column; gap: 4px; }
+.filter-group label { font-weight: bold; font-size: 0.95rem; }
+.filter-group select { padding: 8px; min-width: 180px; border: 1px solid #ccc; border-radius: 4px; }
+.btn-primary, .btn-secondary { padding: 8px 16px; border-radius: 4px; text-decoration: none;
+    display: inline-block; border: none; cursor: pointer; font-size: 0.95rem; white-space: nowrap; }
+.btn-primary  { background-color: #2563eb; color: white; }
+.btn-primary:hover  { background-color: #1d4ed8; }
+.btn-secondary { background-color: #6b7280; color: white; }
+.btn-secondary:hover { background-color: #5a6370; }
+.table-wrap { overflow-x: auto; }
+.records-table th, .records-table td { vertical-align: middle; }
+.center { text-align: center; }
+.nowrap { white-space: nowrap; }
+.inline-link-btn { display: inline-block; padding: 8px 12px; background: #2563eb;
+    color: #fff; text-decoration: none; border-radius: 8px; font-size: 0.9rem; }
+.inline-link-btn:hover { background: #1d4ed8; }
+</style>
+{% endblock %}

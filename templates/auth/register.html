@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Register') }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+    <h1>{{ _('Register') }}</h1>
+    <form method="POST" action="{{ url_for('auth.register') }}">
+        <div>
+            <label for="username">{{ _('Username') }}</label>
+            <input type="text" id="username" name="username" placeholder="{{ _('Choose a username') }}" required>
+        </div>
+
+        <div>
+            <label for="password">{{ _('Password') }}</label>
+            <input type="password" id="password" name="password" placeholder="{{ _('Choose a password') }}" required>
+        </div>
+
+        <div>
+            <label for="confirm_password">{{ _('Confirm Password') }}</label>
+            <input type="password" id="confirm_password" name="confirm_password" placeholder="{{ _('Confirm your password') }}" required>
+        </div>
+
+        <button type="submit">{{ _('Register') }}</button>
+    </form>
+    <p style="margin-top: 1rem;">{{ _('Already have an account?') }} <a href="{{ url_for('auth.login') }}">{{ _('Log in') }}</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Application Status') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ _('Application Status') }}</h1>
+
+    {% if page_message %}
+        <p>{{ page_message }}</p>
+    {% endif %}
+</div>
+
+{% for item in application_statuses %}
+    <div class="card">
+        <h2>
+            {{ item.application['program_code'] }}
+            {% if item.application['program_name'] %}
+                - {{ item.application['program_name'] }}
+            {% endif %}
+        </h2>
+
+        <p><strong>{{ _('Application ID:') }}</strong> {{ item.application['app_id'] }}</p>
+        <p><strong>{{ _('Term:') }}</strong> {{ item.application['semester'] }} {{ item.application['app_year'] }}</p>
+        <p><strong>{{ _('Workflow Status:') }}</strong> {{ item.application['workflow_status_code']|replace('_', ' ')|title }}</p>
+        <p><strong>{{ _('Decision:') }}</strong> {{ item.application['decision_code'] or _('Pending') }}</p>
+        <p><strong>{{ _('Status Summary:') }}</strong> {{ item.status_message }}</p>
+
+        <h3>{{ _('Transcripts') }}</h3>
+        {% if item.transcripts %}
+            <ul>
+                {% for transcript in item.transcripts %}
+                    <li>
+                        {{ transcript['degree_type'] or _('Transcript') }}:
+                        {{ transcript['status_code'] }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>{{ _('No transcript records found.') }}</p>
+        {% endif %}
+
+        <h3>{{ _('Recommendations') }}</h3>
+        <p>{{ item.submitted_reference_count }} / {{ item.required_reference_count }} {{ _('submitted') }}</p>
+
+        {% if item.references %}
+            <ul>
+                {% for reference in item.references %}
+                    <li>
+                        {{ reference['ref_first_name'] }} {{ reference['ref_last_name'] }}:
+                        {{ reference['status_code'] }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>{{ _('No recommendation requests found.') }}</p>
+        {% endif %}
+
+        <p>
+            <a href="{{ url_for('applicant.apps.recommendation_request_email', app_id=item.application['app_id']) }}">
+                {{ _('View Recommendation Request Links') }}
+            </a>
+        </p>
+
+        {% if item.missing_items %}
+            <p><strong>{{ _('Missing Items:') }}</strong> {{ item.missing_items | join(', ') }}</p>
+        {% endif %}
+
+        {% if item.application['decision_code'] in ['ADMIT', 'ADMIT_WITH_AID'] %}
+            <p>
+                <a href="{{ url_for('applicant.apps.accept_offer', app_id=item.application['app_id']) }}">
+                    {{ _('View Admission Offer') }}
+                </a>
+            </p>
+        {% endif %}
+    </div>
+{% endfor %}
+{% endblock %}
